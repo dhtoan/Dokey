@@ -47,7 +47,7 @@ CONTENT = {
         "features_sub": "Viết lại từ con số 0 để giải quyết tận gốc những lỗi khó chịu nhất khi gõ tiếng Việt.",
         "features": [
             ("⚡", "Không nhảy chữ, không mất chữ", "Phím sửa chữ được chèn ngay tại chỗ, luôn đi trước phím bạn gõ tiếp. Trong trình duyệt và Electron, Dokey bôi đen rồi gõ đè cả cụm."),
-            ("📖", "Hiểu chính tả tiếng Việt", "Kiểm tra với 3.964 âm tiết. Dấu chỉ được thêm khi kết quả là tiếng Việt hợp lệ."),
+            ("📖", "Hiểu chính tả tiếng Việt", "Kiểm tra với 4.246 âm tiết. Dấu chỉ được thêm khi kết quả là tiếng Việt hợp lệ."),
             ("🔤", "Giữ nguyên tiếng Anh", "windows, chrome, github, password, session… không bị thêm dấu hay mất chữ."),
             ("✍️", "Gõ dấu tự do", "tieengs, tienges, tiengse đều ra “tiếng”. Gõ xong từ, bấm Backspace để quay lại sửa dấu."),
             ("🚀", "Gõ nhanh", "Gõ tắt (vn → Việt Nam), Quick Telex (cc → ch, nn → ng), hoàn tác bằng Esc."),
@@ -104,7 +104,7 @@ CONTENT = {
         "features_sub": "Rewritten from scratch to fix the most annoying Vietnamese typing bugs at the root.",
         "features": [
             ("⚡", "No jumbled or lost letters", "Corrections are inserted right where keys are captured, always ahead of your next key. In browsers and Electron apps Dokey selects and types over the whole replacement."),
-            ("📖", "Understands Vietnamese spelling", "Checks against 3,964 syllables; marks are only added when the result is valid Vietnamese."),
+            ("📖", "Understands Vietnamese spelling", "Checks against 4,246 syllables; marks are only added when the result is valid Vietnamese."),
             ("🔤", "Keeps English words", "windows, chrome, github, password, session… get no accents and lose no letters."),
             ("✍️", "Free mark placement", "tieengs, tienges and tiengse all give “tiếng”. After a word, press Backspace to go back and fix its marks."),
             ("🚀", "Quick typing", "Text shortcuts (vn → Việt Nam), Quick Telex (cc → ch, nn → ng), undo with Esc."),
@@ -381,7 +381,7 @@ def main():
         f.write(f"""# Dokey
 
 > Dokey is a free Vietnamese and Korean input method (bộ gõ tiếng Việt, 한글 입력기) for macOS 10.13+ (Intel and Apple Silicon) and
-> Windows 10/11, by Do Huy Toan (dhtoan). Telex and VNI, spell checking against 3,964 Vietnamese syllables,
+> Windows 10/11, by Do Huy Toan (dhtoan). Telex and VNI, spell checking against 4,246 Vietnamese syllables,
 > English words kept as typed, and no jumbled or lost letters in Chrome, Edge, ChatGPT, Claude and Electron apps.
 > Current version {VERSION}. Proprietary, free for personal use. Written from scratch (no Unikey/OpenKey code).
 

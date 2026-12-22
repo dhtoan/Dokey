@@ -194,7 +194,12 @@ pub fn strip_marks(lower_marked: &str) -> String {
 
 const INITIALS: &[&str] = &[
     "", "b", "c", "ch", "d", "đ", "g", "gh", "gi", "h", "k", "kh", "l", "m", "n", "ng", "ngh", "nh", "p", "ph", "qu",
-    "r", "s", "t", "th", "tr", "v", "x", "kr", // Central Highlands place names: Krông Búk, Krông Pắc
+    "r", "s", "t", "th", "tr", "v", "x",
+    // Names from the Central Highlands: Krông Búk, Mnông. Clusters that also start
+    // words typed in English are left out: pr, pl, br, gl ("plus" and "pros" would
+    // pick up a tone mark), hr and xt ("href", "xterm"), and đr, which would make
+    // every word in dr- (drop, dream) a possible syllable while it is typed.
+    "kr", "mn",
 ];
 
 // Rhymes as written after an ordinary initial consonant.
@@ -213,8 +218,8 @@ const RHYMES: &[&str] = &[
     "ô", "ôc", "ôi", "ôm", "ôn", "ông", "ôp", "ôt",
     "ơ", "ơi", "ơm", "ơn", "ơp", "ơt",
     "u", "ua", "uc", "uk", "ui", "um", "un", "ung", "up", "ut", // uk: Búk
-    "uân", "uâng", "uât", "uây", "uê", "uêch", "uênh", "uơ",
-    "uy", "uych", "uynh", "uyp", "uyt", "uya", "uyu", "uyên", "uyêt",
+    "uân", "uâng", "uât", "uây", "uê", "uêch", "uênh", "uêu", "uơ", // uêu: nguều ngoào
+    "uy", "uych", "uyn", "uynh", "uyp", "uyt", "uya", "uyu", "uyên", "uyêt", // uyn: màn tuyn
     "uôc", "uôi", "uôm", "uôn", "uông", "uôt",
     "ư", "ưa", "ưc", "ưi", "ưm", "ưn", "ưng", "ưt", "ưu",
     "ươc", "ươi", "ươm", "ươn", "ương", "ươp", "ươt", "ươu",
@@ -222,7 +227,8 @@ const RHYMES: &[&str] = &[
 ];
 
 // Rhymes that only follow "qu" (the u belongs to the initial).
-const QU_ONLY_RHYMES: &[&str] = &["y", "yên", "yêt", "ynh", "ych", "yt", "yp"];
+// "ôc" is here for one word, quốc: no other rounded vowel follows "qu".
+const QU_ONLY_RHYMES: &[&str] = &["y", "yên", "yêt", "ynh", "ych", "yt", "yp", "ôc"];
 
 fn is_front(c: char) -> bool {
     matches!(c, 'e' | 'ê' | 'i' | 'y')
@@ -288,10 +294,13 @@ impl Dictionary {
                     continue;
                 }
                 let front = is_front(first);
-                if matches!(initial, "c" | "g" | "ng") && front {
+                // "k" stands before e, ê, i, y in ordinary words (kẻ, kính), and before
+                // a, o, ô, ơ in names: Bắc Kạn, Mê Kông, Kơ Tu, Kà Tum. Not before u or ư:
+                // "kW" would turn into "kƯ".
+                if initial == "k" && !front && !matches!(first, 'a' | 'ă' | 'â' | 'o' | 'ô' | 'ơ') {
                     continue;
                 }
-                if initial == "k" && !front {
+                if matches!(initial, "c" | "g" | "ng") && front {
                     continue;
                 }
                 if matches!(initial, "gh" | "ngh") && (!front || first == 'y') {
@@ -378,9 +387,15 @@ mod tests {
     #[test]
     fn dictionary_rules() {
         for word in ["nghiêng", "quyên", "gi", "giêng", "yêu", "krông", "đăk", "uơ", "khuyu", "quôc"] {
-            assert_eq!(is_syllable(word), word != "quôc", "{word}");
+            assert!(is_syllable(word), "{word}");
         }
-        for word in ["ce", "ka", "ghô", "nghy", "iêu", "qa"] {
+        for word in ["kan", "kông", "kơ", "mnông", "nguêu", "tuyn"] {
+            assert!(is_syllable(word), "{word}");
+        }
+        for word in [
+            "ce", "ghô", "nghy", "iêu", "qa", "quô", "quôn", "quo", "quu", "ku", "kư", "prông", "plu", "hrê", "xtiêng",
+            "đrăk",
+        ] {
             assert!(!is_syllable(word), "{word}");
         }
         assert!(is_syllable_prefix("ngh"));

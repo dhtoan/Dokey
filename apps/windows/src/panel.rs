@@ -1778,7 +1778,7 @@ impl Canvas<'_> {
         self.label(
             tr(
                 "Bộ gõ tiếng Việt và tiếng Hàn cho Windows, chạy trên lõi Dokey Core.\n\
-                 Mỗi phím, Dokey dựng lại cả từ và kiểm tra chính tả với 3.964 âm tiết,\n\
+                 Mỗi phím, Dokey dựng lại cả từ và kiểm tra chính tả với 4.246 âm tiết,\n\
                  nên gõ đúng ngay lần đầu và giữ nguyên các từ tiếng Anh.",
                 "Dokey Core 기반의 Windows용 베트남어·한국어 입력기입니다.\n\
                  한국어는 두벌식 자판을 키 위치로 읽어 조합 중인 글자 없이 바로 입력합니다.\n\
@@ -2648,7 +2648,7 @@ mod tests {
     #[test]
     fn hangul_and_other_text_are_split_into_runs() {
         assert!(runs("").is_empty());
-        assert_eq!(runs("Tiếng Việt, 3.964 âm tiết"), [("Tiếng Việt, 3.964 âm tiết".to_string(), false)]);
+        assert_eq!(runs("Tiếng Việt, 4.246 âm tiết"), [("Tiếng Việt, 4.246 âm tiết".to_string(), false)]);
         assert_eq!(runs("한국어 (두벌식)"), [("한국어 (두벌식)".to_string(), true)]);
         // Punctuation stays in the run it follows; the spaces before a new run start it.
         assert_eq!(

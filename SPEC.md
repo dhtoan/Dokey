@@ -39,14 +39,16 @@ Tài liệu này mô tả **hành vi** của engine gõ tiếng Việt Dokey Cor
 
 ## 3. Kiểm tra chính tả và khôi phục
 
-- Một âm tiết hợp lệ có dạng **phụ âm đầu + vần**. Danh sách phụ âm đầu và vần nằm ở `crates/dokey-core/src/vietnamese.rs`; tổng cộng 3.964 âm tiết chưa kể dấu thanh.
+- Một âm tiết hợp lệ có dạng **phụ âm đầu + vần**. Danh sách phụ âm đầu và vần nằm ở `crates/dokey-core/src/vietnamese.rs`; tổng cộng 4.246 âm tiết chưa kể dấu thanh.
 - Các ràng buộc chính tả được kiểm tra:
-  - `k`, `gh`, `ngh` chỉ đứng trước e, ê, i, y;
+  - `gh`, `ngh` chỉ đứng trước e, ê, i;
+  - `k` đứng trước e, ê, i, y; trong tên riêng còn đứng trước a, ă, â, o, ô, ơ (Bắc Kạn, Mê Kông, Kơ Tu). `k` không đứng trước u, ư, để `kW` không thành "kƯ";
   - `c`, `g`, `ng` không đứng trước e, ê, i;
-  - `q` luôn đi cùng `u` (`qu`);
+  - `q` luôn đi cùng `u` (`qu`); sau `qu` chỉ có a, ă, â, e, ê, i, ơ, y và riêng vần `ôc` của chữ "quốc";
   - `gi` cộng vần bắt đầu bằng `i` thì bỏ bớt một chữ `i` (gì, gìn, giêng);
   - vần `iê` khi không có phụ âm đầu viết là `yê`.
 - Vần kết thúc bằng phụ âm tắc (`c`, `ch`, `p`, `t`) chỉ nhận dấu sắc hoặc nặng.
+- Khi hết từ mà âm tiết kết thúc bằng `c`, `ch`, `p`, `t` chưa có dấu thanh, engine hiển thị lại đúng các phím đã gõ: `data` không thành "dât", `root` không thành "rôt". Bấm Backspace ngay sau dấu cách thì từ được mở lại và vẫn thêm dấu được (`nuowc`, dấu cách, ⌫, `s` → "nước"). Phụ âm cuối `k` (Đăk) không theo quy tắc này.
 - Một phím dấu chỉ được áp dụng nếu kết quả vẫn là **tiền tố của một âm tiết hợp lệ**. Nếu không, phím đó được in ra như chữ thường.
 - Khi bật kiểm tra chính tả: nếu từ hiển thị không còn là tiền tố hợp lệ, engine hiển thị lại **đúng các phím đã gõ**. Nhờ vậy các từ tiếng Anh như `windows`, `master`, `chrome` được giữ nguyên.
 - Khi kiểm tra chính tả bị tắt: phím dấu luôn được áp dụng nếu có nguyên âm đích.

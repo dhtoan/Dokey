@@ -5,7 +5,7 @@ mod common;
 
 use std::collections::BTreeMap;
 
-use common::{drive, expected_with_tone, is_stop, telex_keys, Failures};
+use common::{drive, expected_with_tone, needs_tone, telex_keys, tones, vni_keys, Failures};
 use dokey_core::vietnamese::all_syllables;
 use dokey_core::{Encoding, Engine, InputMethod, Macro, Options};
 
@@ -147,9 +147,31 @@ const TELEX: &[(&str, &str)] = &[
     ("booong ", "boong "),
     ("xooong ", "xoong "),
     ("huow ", "huơ "),
+    // quốc: the only word where "qu" is followed by a rounded vowel
+    ("quoosc ", "quốc "),
+    ("quoocs ", "quốc "),
+    ("Quoosc gia, toor quoosc. ", "Quốc gia, tổ quốc. "),
+    ("QUOOSC TEES ", "QUỐC TẾ "),
+    ("quoocj ", "quộc "),
+    ("quoos ", "quoos "),
+    ("quoon ", "quoon "),
+    // k before a, o, ô, ơ in names; kW must not become kƯ
+    ("Bawcs Kanj ", "Bắc Kạn "),
+    ("Mee Koong ", "Mê Kông "),
+    ("Kow Tu ", "Kơ Tu "),
+    ("Kaf Tum ", "Kà Tum "),
+    ("Kon Tum ", "Kon Tum "),
+    ("kW kw kwh ", "kW kw kwh "),
+    // rare rhymes and the initial mn
+    ("ngueeuf ngoaof ", "nguều ngoào "),
+    ("manf tuyn ", "màn tuyn "),
+    ("Mnoong ", "Mnông "),
+    // clusters that English also uses are not syllables
+    ("href xterm plus drop ", "href xterm plus drop "),
 ];
 
-const TELEX_OLD: &[(&str, &str)] = &[("hoaf ", "hòa "), ("khoer ", "khỏe "), ("thuys ", "thúy "), ("hoanf ", "hoàn ")];
+const TELEX_OLD: &[(&str, &str)] =
+    &[("hoaf ", "hòa "), ("khoer ", "khỏe "), ("thuys ", "thúy "), ("hoanf ", "hoàn "), ("quoosc ", "quốc ")];
 
 const VNI: &[(&str, &str)] = &[
     ("tie61ng Vie65t ", "tiếng Việt "),
@@ -165,6 +187,10 @@ const VNI: &[(&str, &str)] = &[
     ("a66 ", "a6 "),
     ("2026 ", "2026 "),
     ("windows ", "windows "),
+    ("quo61c ", "quốc "),
+    ("quo6c1 ", "quốc "),
+    ("Ba81c Ka5n ", "Bắc Kạn "),
+    ("da6t ", "da6t "),
 ];
 
 #[test]
@@ -193,15 +219,48 @@ fn every_syllable_round_trips_in_telex() {
         if syllable.contains("oo") {
             continue;
         }
-        for tone in 0..=5 {
-            if is_stop(syllable) && !matches!(tone, 0 | 1 | 5) {
-                continue;
-            }
+        for tone in tones(syllable) {
             let expected = format!("{} ", expected_with_tone(syllable, tone, true));
             failures.check("telex", &format!("{} ", telex_keys(syllable, tone)), &expected, &options);
         }
     }
     assert!(all_syllables().len() > 3000, "the dictionary looks too small: {}", all_syllables().len());
+    failures.finish();
+}
+
+// A syllable that ends in c, ch, p or t is a word only with a sắc or nặng tone.
+// Without one, the keys come back when the word ends: "data" is not "dât".
+// Dokey 0.5.4 kept the marks ("data " gave "dât ").
+#[test]
+fn a_stop_final_without_a_tone_goes_back_to_its_keys() {
+    let mut failures = Failures::new("toneless stop final");
+    let telex = Options::default();
+    let no_check = Options { check_spelling: false, ..Options::default() };
+    for syllable in all_syllables().iter().filter(|syllable| needs_tone(syllable) && !syllable.contains("oo")) {
+        let keys = format!("{} ", telex_keys(syllable, 0));
+        failures.check("telex", &keys, &keys, &telex);
+        let keys = format!("{} ", vni_keys(syllable, 0));
+        failures.check("vni", &keys, &keys, &vni());
+        // With the spelling check off, the marks stay.
+        failures.check("no check", &format!("{} ", telex_keys(syllable, 0)), &format!("{syllable} "), &no_check);
+    }
+    for (keys, expected) in [
+        ("data root keep meet boot ", "data root keep meet boot "),
+        ("OOP AAC Deep ", "OOP AAC Deep "),
+        ("daat, daats. ", "daat, dất. "),
+        // The word is still a syllable while it is typed: the tone may come last.
+        ("daat", "dât"),
+        ("daats ", "dất "),
+        ("vieet\u{8}tj ", "việt "),
+        // After the keys came back, Backspace opens the word again and the tone
+        // can still be added.
+        ("nuowc \u{8}s ", "nước "),
+        ("data \u{8}s ", "dất "), // the same keys as "datas"
+        // Final k: names from the Central Highlands, with or without a tone.
+        ("DDawk Haf, DDawks Lawks ", "Đăk Hà, Đắk Lắk "),
+    ] {
+        failures.check("telex", keys, expected, &telex);
+    }
     failures.finish();
 }
 
@@ -261,7 +320,7 @@ fn editing_features() {
     check("BTW ", "BY THE WAY ");
     check("ko ", "không ");
     check("VN.", "VIỆT NAM.");
-    check("kos ", "kos "); // not the shortcut
+    check("kon ", "kon "); // not the shortcut
     failures.finish();
 }
 

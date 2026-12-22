@@ -212,6 +212,21 @@ pub fn is_stop(word: &str) -> bool {
     ["c", "ch", "p", "t", "k"].iter().any(|end| word.ends_with(end))
 }
 
+/// Is the syllable a word only with a tone? True for the stop finals c, ch, p, t
+/// (mất, mật, never "mât"); final k is also written without one (Đăk Hà).
+pub fn needs_tone(word: &str) -> bool {
+    is_stop(word) && !word.ends_with('k')
+}
+
+/// The tones a finished syllable can carry, as indexes into `Tone::ALL`.
+pub fn tones(syllable: &str) -> impl Iterator<Item = usize> + '_ {
+    (0..=5).filter(move |&tone| match tone {
+        0 => !needs_tone(syllable),
+        1 | 5 => true,
+        _ => !is_stop(syllable),
+    })
+}
+
 /// A small deterministic random number generator (xorshift64*), so failures
 /// reproduce from the seed.
 pub struct Rng(pub u64);

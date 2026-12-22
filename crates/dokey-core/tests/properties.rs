@@ -3,17 +3,12 @@
 
 mod common;
 
-use common::{drive, expected_with_tone, is_stop, nucleus, telex_keys, vni_keys, Failures, Rng, Screen};
+use common::{drive, expected_with_tone, nucleus, telex_keys, tones, vni_keys, Failures, Rng, Screen};
 use dokey_core::vietnamese::{all_syllables, compose_letter, decompose_letter, Tone};
 use dokey_core::{Encoding, Engine, InputMethod, Macro, Options, MAX_WORD_KEYS};
 
 fn vni() -> Options {
     Options { method: InputMethod::Vni, ..Options::default() }
-}
-
-/// The tones a syllable can carry (stop finals: only sắc and nặng).
-fn tones(syllable: &str) -> impl Iterator<Item = usize> + '_ {
-    (0..=5).filter(move |tone| !is_stop(syllable) || matches!(tone, 0 | 1 | 5))
 }
 
 fn upper(text: &str) -> String {

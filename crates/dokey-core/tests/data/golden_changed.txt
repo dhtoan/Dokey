@@ -1,0 +1,17 @@
+1 0 1 1 0 0 1| k68 k301 k5e k68 k28 k69 U k44 B B B k68 k50 k27 k70 k63 k4b k7c k6b k6f k34 k77 k20 B B k71 k21 k6d k26 k78 B k79 k3f k65 k68 k28	0de63c33e9f9dc33
+1 0 0 1 0 0 0| k55 k59 k36 k6e k34 k7c k68 k75 k71 k37 k6f k6f k37 k75 U k64 k39 k37 k6f k37 k6e k67 k32 k7e k6b k6f k36 k6e k67 U k75 k37 k4f k31 U	99ec8515f9f7aeaa
+0 0 1 1 0 0 0| k63 k6f k6f k6e k67 B B B B k79 k65 k45 k75 k26 k6d k6f k6e k73 k73 k24 k70 k68 k2e k6b k6f k73 k6f k5f k76 k75 k6f k57 k6e k67 k6a k2e	b0065c2be2dae0f8
+0 0 1 1 0 0 0| k64 k20 B B k79 k7d k7a k3b k61 k3d k52 ka k71 k6b k6f k20 B B k20ac k2a k71 k60 k6b k6f k72 k3e k70 B k67 k29 k48 B B B B k73 k28 k79 k5b k6a k25 k66 k2f k69 kd k58 k79 k7b k35 B B k69 k73	50348a708e674c99
+0 0 1 1 0 0 0| k6d k60 k72 k20 k7a ka k74 k5e k6b k6f k66 k29 kca k64 k6b B B B B k74 ka k70 k2a k72	59688d827844f382
+0 0 1 1 0 0 0| k6b k6f k6f k4e k2e k29 k42 k54 k57 k74 k72 k75 k79 k65 k65 k6e k6b k66 k7b k43 k68 k75 k6e k67 k73 B B B k64	e9316236b5912dd3
+0 0 1 1 1 0 1| k6b B B k1ef9 U k63 k68 k75 k6e k67 k73 k5e k6e k75 k6f k77 k63 k2e k73 k5d	a804b1e04082b261
+0 1 0 1 0 0 1| k6a k7e k77 k74 k20 B B k6e k6e k5f k75 k78 k69 k20 k50 B k6a k20 k6e k2b k49 k73 U k111	1b19fe7312df39d6
+0 0 0 1 0 0 1| k6a k73 k69 k68 k6e k20 k69 k6f k77 k72 k72 k67 k69 k75 k77 B k74 k78 k6f k65 k68 k5d k6d k6e k6f k6f k74 k6a B B B B	6aebac7d40efd84a
+1 0 1 1 0 0 0| k75 k37 k6f k37 k63 k40	244154076ffa90d1
+0 0 0 1 1 0 0| k74 k74 k72 k75 k6f k63 k73 k2e k7c k64 k64 k61 k61 k75 k66 k2e k20 k6e k6d k2e k6b k69 k68 k68 k69 k63 k68 k73 k6c k60 k6e k68 k61 k61 k74 k2f	c9cc6d7c842b673f
+1 0 0 1 1 0 1| k4b k41 k55 k48 B k33 k71 k75 k65 k61 k31 B B B k66 k44 k39 k39 k61 k35 k69	ef4e96ad022defca
+0 1 1 1 1 0 1| k6e k6e k75 k6f k77 k63 k20 B B k76 k75 k6f k77 k6e k47 k6a k2e k3a k4d k6d k69 k6e k68	8f593c7b402b34be
+0 0 0 1 0 0 0| k38 U k56 k2d k76 k67 k7a k43 k2e k69 k26 k65 k72 k6e k20 k62 k74 k77 k70 U k34 B B B k6b k20 k6b B B B B k66 k5a k5f k75 U k2019 k62 k5b k6b B B k6b k6f k6a B B B k64 k63 k3e	6ffb5f03d969b90f
+0 1 0 1 1 0 1| k35 k40 k74 B B B k68 U k6d k6b k3f k6f k20 B k6e k22 k67 k3d k64 k23 k31 b k76 B B B B k54 b k6b k63 k20 B k79 k6a k61 k40 k61 b k67 B B k61 k61 k63 k2c k63	6394c39b70ef0d29
+0 0 0 1 0 0 0| k54 k6b k73 k61 k27 k76 k7d k50 B B B B k6c B B B k6f k68 b k56 k5c k79 B k62 k47 k6a k2a k6b k6f k52 k5e k39 k5c k68 k64 b	c73beb6c4d5174d1
+0 0 1 1 1 0 0| k61 k6c k3f k64 k2d k6d k68 k71 k78 k70 k20 k49 k2d k75 R k76 k6e k25 k6b k6f k77 B k62 k6f B k61 k31 k75 B B B B k72 k7d k6a k73 U	6748e71ced380bcc

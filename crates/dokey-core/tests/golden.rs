@@ -18,11 +18,20 @@
 // (`-` for `b` and `R`), then `/` and the current word; answers are joined
 // by spaces and hashed with FNV-1a (64 bits).
 
+use std::collections::HashMap;
 use std::fmt::Write;
 
 use dokey_core::{Dokey, Edit, Encoding, InputMethod, Language, Macro, Options};
 
 const GOLDEN: &str = include_str!("data/golden_0.5.4.txt");
+
+// Sequences of the golden file that are answered differently on purpose, with
+// the hash of the new answers: since 0.6.1 the dictionary has quốc, k before
+// a, o, ô and ơ (Bắc Kạn, Mê Kông), the initial mn (Mnông) and the rhymes uêu
+// and uyn, so keys that used to fall outside every syllable now build one.
+// Same line format. To refresh after another deliberate change:
+//   cargo test -p dokey-core --test golden -- --ignored --nocapture
+const CHANGED: &str = include_str!("data/golden_changed.txt");
 
 fn macros() -> Vec<Macro> {
     let list = [
@@ -125,13 +134,21 @@ fn readable(ops: &str) -> String {
 
 #[test]
 fn answers_every_key_like_dokey_0_5_4() {
+    let changed: HashMap<&str, &str> =
+        CHANGED.lines().map(|line| line.split_once('\t').expect("case<TAB>hash")).collect();
     let mut failed = Vec::new();
     let mut total = 0;
+    let mut deliberate = 0;
     for line in GOLDEN.lines() {
         let (case, hash) = line.split_once('\t').expect("case<TAB>hash");
         total += 1;
         let got = trace(case);
-        if format!("{:016x}", fnv1a(&got)) != hash {
+        let now = format!("{:016x}", fnv1a(&got));
+        if now == hash {
+            assert!(!changed.contains_key(case), "listed as changed, but answered as in 0.5.4: {case}");
+        } else if changed.get(case) == Some(&now.as_str()) {
+            deliberate += 1;
+        } else {
             let (flags, ops) = case.split_once('|').unwrap();
             failed.push(format!("[{flags}] {}\n    now: {got}", readable(ops)));
         }
@@ -139,4 +156,20 @@ fn answers_every_key_like_dokey_0_5_4() {
     assert_eq!(total, 4000, "the whole file was read");
     let shown: Vec<&str> = failed.iter().take(20).map(String::as_str).collect();
     assert!(failed.is_empty(), "{} of {total} sequences changed since 0.5.4:\n{}", failed.len(), shown.join("\n"));
+    assert_eq!(deliberate, changed.len(), "every line of golden_changed.txt is a sequence of the golden file");
+    println!("golden: {} sequences as in 0.5.4, {deliberate} changed on purpose", total - deliberate);
+}
+
+/// Prints the lines for `data/golden_changed.txt`: every sequence that is not
+/// answered as in 0.5.4, with the hash of what the engine answers now.
+#[test]
+#[ignore = "a tool: run it after a deliberate change of behaviour"]
+fn print_changed_sequences() {
+    for line in GOLDEN.lines() {
+        let (case, hash) = line.split_once('\t').expect("case<TAB>hash");
+        let now = format!("{:016x}", fnv1a(&trace(case)));
+        if now != hash {
+            println!("CHANGED\t{case}\t{now}\t{}", readable(case.split_once('|').unwrap().1));
+        }
+    }
 }

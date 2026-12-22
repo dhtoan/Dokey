@@ -41,7 +41,7 @@ Các nhóm phù hợp: nhóm người dùng macOS và MacBook Việt Nam, nhóm 
 >
 > **Vì sao không nhảy chữ:** mỗi phím, Dokey dựng lại cả từ từ chuỗi phím đã gõ; khi cần sửa, nó chèn phím sửa ngay tại chỗ bắt phím. Trong trình duyệt và ứng dụng Electron, nó bôi đen chữ cũ rồi gõ đè cả cụm, và không dùng mã phím của phím bạn đang giữ (đây là nguyên nhân mất chữ khi gõ nhanh).
 >
-> **Tính năng:** Telex/VNI, kiểm tra chính tả 3.964 âm tiết, giữ từ tiếng Anh, gõ tắt, Quick Telex, hoàn tác bằng Esc, nhớ chế độ Anh/Việt theo ứng dụng, xử lý riêng Google Docs và Spotlight.
+> **Tính năng:** Telex/VNI, kiểm tra chính tả 4.246 âm tiết, giữ từ tiếng Anh, gõ tắt, Quick Telex, hoàn tác bằng Esc, nhớ chế độ Anh/Việt theo ứng dụng, xử lý riêng Google Docs và Spotlight.
 >
 > **Kiểm thử:** hơn 20.000 ca tự động, kể cả 1.171 từ tiếng Anh phải giữ nguyên và câu tiếng Việt thật.
 >

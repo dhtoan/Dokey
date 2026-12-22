@@ -17,9 +17,9 @@ apps/windows/tests/e2e.ps1 -Exe <Dokey.exe>            # gõ thật bằng SendI
 
 | Lớp | Ở đâu | Kiểm tra gì |
 |---|---|---|
-| Hồi quy | `crates/dokey-core/tests/engine.rs` | Ca viết tay (137), sửa chữ và Backspace (42), 1.171 từ tiếng Anh/lập trình phải giữ nguyên và 30 câu tiếng Việt gõ Telex (`tests/data`). 1.097 từ giữ nguyên; 74 từ là âm tiết tiếng Việt, liệt kê trong `english_known.txt` |
-| Khứ hồi | `tests/engine.rs`, `tests/properties.rs` | Sinh toàn bộ 3.964 âm tiết với mọi thanh hợp lệ, gõ bằng Telex (19.281 phép kiểm) và VNI (19.506), kiểu dấu cũ (38.562), chữ hoa (77.124), phím dấu gõ trước phụ âm cuối (19.584) |
-| Bộ chuẩn 0.5.4 | `tests/golden.rs`, `tests/data/golden_0.5.4.txt` | 4.000 chuỗi phím với đủ tổ hợp tuỳ chọn (kiểu gõ, bảng mã, kiểu dấu, chính tả, Quick Telex, tiếng Hàn, gõ tắt). Mỗi dòng lưu mã băm của toàn bộ câu trả lời từng phím do lõi C++ 0.5.4 đưa ra; lõi Rust phải cho đúng mã băm đó. Các chuỗi rơi vào lỗi Backspace (mục dưới) không nằm trong bộ chuẩn |
+| Hồi quy | `crates/dokey-core/tests/engine.rs` | Ca viết tay (159), sửa chữ và Backspace (42), 1.171 từ tiếng Anh/lập trình phải giữ nguyên và 33 câu tiếng Việt gõ Telex (`tests/data`). 1.102 từ giữ nguyên; 69 từ là âm tiết tiếng Việt, liệt kê trong `english_known.txt` |
+| Khứ hồi | `tests/engine.rs`, `tests/properties.rs` | Sinh toàn bộ 4.246 âm tiết với mọi thanh hợp lệ, gõ bằng Telex (19.274 phép kiểm) và VNI (19.490), kiểu dấu cũ (38.548), chữ hoa (77.096), phím dấu gõ trước phụ âm cuối (20.982). Âm tiết kết thúc bằng c, ch, p, t gõ thiếu dấu thanh phải trả lại đúng phím đã gõ khi hết từ, và giữ nguyên dấu mũ khi tắt kiểm tra chính tả (4.296) |
+| Bộ chuẩn 0.5.4 | `tests/golden.rs`, `tests/data/golden_0.5.4.txt` | 4.000 chuỗi phím với đủ tổ hợp tuỳ chọn (kiểu gõ, bảng mã, kiểu dấu, chính tả, Quick Telex, tiếng Hàn, gõ tắt). Mỗi dòng lưu mã băm của toàn bộ câu trả lời từng phím do lõi C++ 0.5.4 đưa ra; lõi Rust phải cho đúng mã băm đó. Từ 0.6.1, 17 chuỗi được trả lời khác có chủ ý (quốc, `k` trong tên riêng, âm tiết tắc thiếu dấu); chúng nằm trong `tests/data/golden_changed.txt` kèm mã băm mới, và bài test báo lỗi nếu một chuỗi ngoài danh sách đó đổi. Các chuỗi rơi vào lỗi Backspace (mục dưới) không nằm trong bộ chuẩn |
 | Fuzz đối chiếu | Chạy một lần khi viết lại, không nằm trong repo | Lõi C++ 0.5.4 (biên dịch bằng clang++) và lõi Rust nhận cùng 5,5 triệu chuỗi phím ngẫu nhiên gồm phím thường, Backspace, hoàn tác, đặt lại. 7.574 chuỗi cho kết quả khác; tất cả cùng một dạng: lõi C++ trả về phép sửa cho Backspace làm đổi chữ, lõi Rust để phím đi qua. Không có khác biệt nào khác. Bộ sinh chỉ dùng ký tự trong BMP |
 | Bất biến | `tests/properties.rs` | 20.000 phiên gõ ngẫu nhiên: áp dụng từng phép sửa lên một "màn hình" giả, chữ trên màn hình phải luôn trùng với chữ lõi đang nhớ. Backspace chỉ bỏ ký tự cuối. Chữ viết khác và emoji đi qua nguyên vẹn. Chuỗi dài không làm lõi sai |
 | Tiếng Hàn | `tests/hangul.rs` | Ghép âm tiết 2-beolsik (33.117 phép kiểm), 20.000 phép kiểm bất biến, từ dài |
@@ -54,6 +54,17 @@ Các lỗi bộ mô phỏng tìm ra được liệt kê ở [README](../README.m
 
 Bảng trạng thái nằm ở [README](../README.md#đã-kiểm-chứng-đến-đâu). Tóm tắt: lõi gõ và ứng dụng Windows đã qua toàn bộ test trên một máy Windows 11 x64 và trên GitHub Actions; ở đó các bản build MSVC, bài gõ thật bằng `SendInput` và bộ cài cũng đã qua. Bản macOS đã build, đóng gói, qua `--self-test` và vẽ được bảng điều khiển ra ảnh trên GitHub Actions (macOS 15), nhưng event tap, quyền Trợ năng, gõ thật và tự cập nhật chưa chạy lần nào trên máy Mac thật.
 
+### Bài gõ thật mọi kiểu gõ (`typing-matrix.ps1`)
+
+`apps/windows/tests/typing-matrix.ps1` mở một ô nhập riêng, chạy `Dokey.exe` với một khoá registry tạm (thiết lập của người dùng không bị đụng tới) rồi gõ bằng `SendInput` qua 12 nhóm: chế độ tiếng Anh (đối chứng), Telex, Telex kiểu dấu cũ, Telex tắt kiểm tra chính tả, Quick Telex, hoàn tác bằng Esc, gõ tắt, VNI, VNI kiểu dấu cũ, tiếng Hàn, đổi chế độ bằng Ctrl+Shift, và 33 câu của `vietnamese_telex.txt`. Mỗi ca được gõ ở 20 ms và 0 ms mỗi phím; ca chỉ gồm chữ thường còn được gõ chồng phím. Kết quả mong đợi được viết tay và đối chiếu với `dokey-cli`.
+
+```powershell
+cargo build --release -p dokey-windows -p dokey-cli
+.\apps\windows\tests\typing-matrix.ps1 -Exe .\target\release\Dokey.exe -Cli .\target\release\dokey-cli.exe -Corpus .\crates\dokey-core\tests\data\vietnamese_telex.txt -CloseRunning
+```
+
+Trong lúc bài chạy không được chạm bàn phím và chuột. `-CloseRunning` đóng Dokey đang chạy và mở lại khi xong. Kết quả với mã 0.6.1 trên một máy Windows 11 x64: 338 ca, 0 lỗi. Lần chạy đầu với bản 0.6.0 báo 8 lượt gõ sai ở 3 ca; cả 3 là lỗi của chính bài test (kỳ vọng viết sai, hoặc thiếu dấu cách kết thúc từ), không phải của Dokey. Bài này chưa nằm trong CI.
+
 ### Hạn chế đã biết
 
 - Bấm CapsLock đúng lúc Dokey đang sửa chữ (trong vài mili giây) chưa được xếp hàng như Shift/Ctrl/Alt; các bài ngẫu nhiên có luồng gửi chậm không sinh trường hợp này.
@@ -86,7 +97,7 @@ Bảng dưới đây là kết quả gõ thật của các bản trước 0.6. C
 Hạn chế đã biết: trong ứng dụng Electron có cửa sổ dòng lệnh (terminal của VS Code), Shift+← không bôi đen chữ, nên có thể gõ sai dấu ở đó. Với bảng mã Unicode tổ hợp, Dokey vẫn dùng Backspace.
 | Bảng điều khiển 0.3.3 / 0.3.4 | ✅ Vẽ ra ảnh bằng `Dokey --render-marketing` (ảnh trong `docs/images/`); chưa thử trên macOS 10.13–10.15 |
 | 0.4: mở lại từ, Backspace đặt lại dấu, ư+o → ươ, Đắk Lắk, gõ tắt, Quick Telex, hoàn tác (lõi) | ✅ Bài kiểm thử tự động `editing_features` trong `crates/dokey-core/tests/engine.rs` và các bài của `crates/dokey-capi` |
-| 0.4: bộ hồi quy 1.171 từ tiếng Anh/lập trình + 30 câu tiếng Việt | ✅ `corpus`; 1.097 từ giữ nguyên, 74 từ là âm tiết tiếng Việt (liệt kê trong `crates/dokey-core/tests/data/english_known.txt`) |
+| 0.4: bộ hồi quy 1.171 từ tiếng Anh/lập trình + 30 câu tiếng Việt | ✅ `corpus`; 1.102 từ giữ nguyên, 69 từ là âm tiết tiếng Việt (liệt kê trong `crates/dokey-core/tests/data/english_known.txt`) |
 | Phím dấu gõ đôi giữa từ theo quy ước Telex (`tesst` → test, `marrketing` → marketing), đồng thời giữ chữ đôi tiếng Anh trước nguyên âm và ở cuối từ (`message`, `pass`) | ✅ `editing_features` và `corpus`; quét 12.518 từ có `ss/ff/rr` trong từ điển macOS: chữ đôi trước phụ âm (`offline`, `passport`) cần gõ ba lần (`offfline`) |
 | Tự cập nhật (0.5.1): bản thử 0.4.9 chạy `--check-updates`, đọc bản v0.5.0 thật trên GitHub, hiện ghi chú phát hành, tải `.dmg`, kiểm tra SHA-256 và chữ ký, thay ứng dụng rồi tự mở lại | ✅ Máy Intel, macOS 14. Thông báo nền (UNUserNotificationCenter) chưa thử bằng tay |
 | 0.4 trên macOS: Backspace và Esc qua event tap, Spotlight, Google Docs, kiểm tra cập nhật | ❌ Chưa gõ thử thật (cần cài bản mới và cấp lại quyền Trợ năng) |

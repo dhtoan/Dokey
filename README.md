@@ -27,12 +27,12 @@
 
 ---
 
-**Dokey** là bộ gõ tiếng Việt miễn phí cho **macOS** (Intel và Apple Silicon) và **Windows 10/11**, hỗ trợ **Telex** và **VNI**, có thêm gõ tiếng Hàn 2-beolsik (thử nghiệm). Sau mỗi phím, Dokey dựng lại cả từ từ chuỗi phím đã gõ và đối chiếu với 3.964 âm tiết tiếng Việt, nên chữ trên màn hình luôn khớp với những gì bạn gõ, kể cả trong Chrome, Edge, Claude và các ứng dụng Electron.
+**Dokey** là bộ gõ tiếng Việt miễn phí cho **macOS** (Intel và Apple Silicon) và **Windows 10/11**, hỗ trợ **Telex** và **VNI**, có thêm gõ tiếng Hàn 2-beolsik (thử nghiệm). Sau mỗi phím, Dokey dựng lại cả từ từ chuỗi phím đã gõ và đối chiếu với 4.246 âm tiết tiếng Việt, nên chữ trên màn hình luôn khớp với những gì bạn gõ, kể cả trong Chrome, Edge, Claude và các ứng dụng Electron.
 
 Từ bản 0.6, toàn bộ Dokey được viết bằng **Rust**: lõi gõ, ứng dụng Windows và ứng dụng macOS dùng chung một workspace, một bộ kiểm thử.
 
 > [!NOTE]
-> **Trạng thái bản 0.6.0.** Bản 0.6.0 (viết lại bằng Rust) đang phát hành ở dạng **bản thử (pre-release)**: tải ở [trang v0.6.0](https://github.com/dhtoan/Dokey/releases/tag/v0.6.0). Bản ổn định vẫn là **0.5.4**, và người đang dùng 0.5.4 chưa được tự cập nhật. Bản Windows đã qua bài gõ thật bằng bàn phím trên CI. Bản macOS đã build, đóng gói và qua tự kiểm trên CI, nhưng chưa có ai gõ thử trên máy Mac thật. Chi tiết ở mục [Đã kiểm chứng đến đâu](#đã-kiểm-chứng-đến-đâu).
+> **Trạng thái bản 0.6.** Bản 0.6 (viết lại bằng Rust) đang phát hành ở dạng **bản thử (pre-release)**; bản mới nhất là 0.6.1, sửa lỗi không gõ được "quốc" và các lỗi chính tả cùng loại: tải ở [trang v0.6.1](https://github.com/dhtoan/Dokey/releases/tag/v0.6.1). Bản ổn định vẫn là **0.5.4**, và người đang dùng 0.5.4 chưa được tự cập nhật. Bản Windows đã qua bài gõ thật bằng bàn phím trên CI. Bản macOS đã build, đóng gói và qua tự kiểm trên CI, nhưng chưa có ai gõ thử trên máy Mac thật. Chi tiết ở mục [Đã kiểm chứng đến đâu](#đã-kiểm-chứng-đến-đâu).
 
 <div align="center">
 <img src="docs/images/dashboard.png" alt="Bảng điều khiển Dokey trên macOS" width="88%">
@@ -56,7 +56,7 @@ Gõ tiếng Việt trên máy tính vẫn hay gặp vài lỗi khó chịu: ch�
 | Nhảy chữ, lặp chữ khi gõ nhanh | Phím sửa chữ được chèn ngay tại nơi bắt phím. Phím bạn gõ tiếp, kể cả Shift, Ctrl và Alt, được xếp sau chữ của Dokey theo đúng thứ tự |
 | Mất chữ trong Claude, Notion, thanh địa chỉ | Bôi đen chữ cũ rồi gõ đè cả cụm; không dùng mã phím đang bị giữ |
 | Chữ trên màn hình lệch với bộ gõ | Sau mỗi phím, cả từ được dựng lại từ chuỗi phím đã gõ bằng một hàm thuần |
-| Từ tiếng Anh bị thêm dấu (`windows` → wíndows) | Đối chiếu với 3.964 âm tiết; không phải tiếng Việt thì giữ nguyên phím đã gõ |
+| Từ tiếng Anh bị thêm dấu (`windows` → wíndows) | Đối chiếu với 4.246 âm tiết; không phải tiếng Việt thì giữ nguyên phím đã gõ |
 | Bấm Backspace làm đổi cả những chữ không xoá | Backspace chỉ bỏ ký tự cuối; Dokey chỉ can thiệp khi dấu thanh phải đổi chỗ (`hoàn` ⌫ → hòa) |
 
 ## Tính năng
@@ -217,6 +217,9 @@ Việc viết lại đi kèm một đợt kiểm thử bàn phím: so từng ph�
 | 9 | Cập nhật trên macOS | Nếu không dời được bản cũ sang chỗ tạm, script thay ứng dụng vẫn chạy tiếp tới lệnh xoá bản đang cài | Bước dời bản cũ được kiểm tra riêng; thất bại thì dừng, không xoá gì |
 | 10 | Cập nhật trên macOS | Tệp `.dmg` không kèm mã SHA-256 bị so với mã của một tệp khác trong cùng bản phát hành, nên luôn bị từ chối | Mỗi tệp chỉ dùng mã của chính nó |
 | 11 | macOS | Bộ đếm từ bị hai luồng ghi cùng lúc; một giá trị tuỳ chọn hỏng trong `defaults` làm ứng dụng dừng đột ngột | Bộ đếm dùng biến nguyên tử; giá trị lạ được đưa về Telex / Unicode |
+| 12 | Lõi gõ | Không gõ được chữ "quốc" khi bật kiểm tra chính tả: `quoosc` hiện nguyên "quoosc", vì bảng âm tiết không có vần "ôc" sau "qu" | 0.6.1: thêm "quôc" vào bảng âm tiết. `quoos`, `quoon` vẫn giữ nguyên phím đã gõ |
+| 13 | Lõi gõ | Tên riêng viết `k` trước a, o, ô, ơ (Bắc Kạn, Mê Kông, Kơ Tu, Kà Tum), "Mnông", và hai vần hiếm "uêu", "uyn" (nguều ngoào, màn tuyn) bị trả về phím đã gõ | 0.6.1: thêm vào bảng âm tiết (3.964 → 4.246 âm tiết). `kW` và các cụm tiếng Anh cũng dùng như `hr`, `xt`, `pr`, `dr` không được thêm, nên `href`, `xterm`, `plus`, `drop` giữ nguyên |
+| 14 | Lõi gõ | Từ tiếng Anh bị biến thành chữ không có trong tiếng Việt: `data` → "dât", `root` → "rôt", `keep` → "kêp", `OOP` → "ÔP" | 0.6.1: âm tiết kết thúc bằng c, ch, p, t chỉ là một từ khi có dấu sắc hoặc nặng; thiếu dấu thì lúc hết từ Dokey trả lại đúng phím đã gõ. Phụ âm cuối `k` (Đăk Hà) không bị ảnh hưởng |
 
 ## Kiến trúc
 
@@ -225,7 +228,7 @@ flowchart LR
     K([Phím bấm]) --> T[Bắt phím<br/>event tap / hook]
     T --> E[Dokey Core]
     E --> P[Parser<br/>Telex · VNI]
-    P --> D{3.964 âm tiết}
+    P --> D{4.246 âm tiết}
     D -- hợp lệ --> R[Dựng lại cả từ]
     D -- không --> W[Giữ nguyên phím đã gõ]
     R --> S[So với chữ đang hiển thị]
@@ -256,9 +259,9 @@ Quy trình CI chạy `cargo fmt --check`, Clippy với cảnh báo tính là l�
 
 | Lớp kiểm thử | Nội dung | Quy mô |
 |---|---|---|
-| Hồi quy | Ca viết tay, 1.171 từ tiếng Anh và từ lập trình phải giữ nguyên, 30 câu tiếng Việt gõ Telex | 1.380 phép kiểm |
-| Khứ hồi | Gõ toàn bộ 3.964 âm tiết với mọi thanh hợp lệ bằng Telex và VNI, kiểu dấu cũ, chữ hoa, phím dấu gõ trước phụ âm cuối | 174.057 phép kiểm |
-| Bộ chuẩn 0.5.4 | 4.000 chuỗi phím; câu trả lời từng phím phải trùng với lõi C++ 0.5.4 | 4.000 chuỗi |
+| Hồi quy | Ca viết tay, 1.171 từ tiếng Anh và từ lập trình phải giữ nguyên, 33 câu tiếng Việt gõ Telex | 1.405 phép kiểm |
+| Khứ hồi | Gõ toàn bộ 4.246 âm tiết với mọi thanh hợp lệ bằng Telex và VNI, kiểu dấu cũ, chữ hoa, phím dấu gõ trước phụ âm cuối; âm tiết kết thúc bằng c, ch, p, t gõ thiếu dấu thanh phải trả lại phím đã gõ | 179.686 phép kiểm |
+| Bộ chuẩn 0.5.4 | 4.000 chuỗi phím; câu trả lời từng phím phải trùng với lõi C++ 0.5.4. 17 chuỗi đổi có chủ ý ở 0.6.1 (lỗi 12 đến 14), ghi kèm mã băm mới trong `golden_changed.txt` | 4.000 chuỗi |
 | Fuzz đối chiếu | Chuỗi phím ngẫu nhiên chạy song song trên lõi C++ 0.5.4 và lõi Rust | 5,5 triệu chuỗi; 7.574 chuỗi khác, tất cả do lỗi 1 ở trên |
 | Bất biến | Lõi luôn biết đúng chữ đang trên màn hình; Backspace chỉ bỏ ký tự cuối; emoji đi qua nguyên vẹn | 20.000 phiên gõ ngẫu nhiên |
 | Tiếng Hàn | Ghép âm tiết 2-beolsik và các bất biến của bộ ghép | 53.202 phép kiểm |
@@ -268,7 +271,7 @@ Quy trình CI chạy `cargo fmt --check`, Clippy với cảnh báo tính là l�
 
 ### Đã kiểm chứng đến đâu
 
-Bảng này ghi đúng những gì đã chạy với mã 0.6.0.
+Bảng này ghi đúng những gì đã chạy với mã 0.6.0. Phần đã chạy lại với mã 0.6.1 nằm ở một dòng riêng.
 
 | Hạng mục | Trạng thái |
 |---|---|
@@ -284,7 +287,8 @@ Bảng này ghi đúng những gì đã chạy với mã 0.6.0.
 | Ứng dụng macOS: 109 bài test phần logic, liên kết bản Universal (x86_64 + arm64), đóng gói và ký ad-hoc `Dokey.app`, tạo `.dmg`, `Dokey --self-test` (bản arm64, và bản Intel qua Rosetta) | ✅ CI, macOS 15 (Apple Silicon) |
 | Bảng điều khiển macOS: dựng bằng AppKit và vẽ cả 5 trang ra ảnh, so bằng mắt với bản Swift | ✅ CI, macOS 15; bố cục và nội dung khớp |
 | Ứng dụng macOS: biểu tượng thanh menu, event tap, quyền Trợ năng, gõ thật, tự cập nhật | ⚠️ Chưa chạy lần nào trên máy Mac thật |
-| Gõ tay hằng ngày bằng bản 0.6.0 trên máy thật | ❌ Chưa |
+| Mã 0.6.1 (lỗi 12 đến 14): toàn bộ test của workspace; bài gõ thật `apps/windows/tests/typing-matrix.ps1` gõ bằng `SendInput` qua 12 nhóm kiểu gõ (Telex, VNI, kiểu dấu cũ, tắt chính tả, Quick Telex, Esc, gõ tắt, tiếng Hàn, Ctrl+Shift, 33 câu), 338 ca ở 20 ms và 0 ms mỗi phím | ✅ Máy phát triển, Windows 11 x64. Chưa chạy trên CI, chưa chạy trên macOS |
+| Gõ tay hằng ngày bằng bản 0.6 trên máy thật | ⚠️ Mới bắt đầu trên một máy Windows; lỗi 12 được tìm ra từ đây |
 
 Kết quả gõ thật của các bản trước trên macOS: [docs/TESTING.md](docs/TESTING.md).
 

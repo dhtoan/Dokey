@@ -689,6 +689,12 @@ impl Engine {
         if word_ended && check && has_vowel(&w.letters) && !is_syllable(&lower_marked(&w.letters)) {
             return w.typed;
         }
+        // A syllable that ends in c, ch, p or t is a word only with a sắc or nặng
+        // tone: "data" must not stay "dât", nor "root" "rôt". Final k is left alone,
+        // names from the Central Highlands are also written without a tone (Đăk Hà).
+        if word_ended && check && w.tone == Tone::None && stop_final(&w.letters) && w.letters[n - 1].base != b'k' {
+            return w.typed;
+        }
 
         let tone_pos = if w.tone == Tone::None { n } else { tone_position(&w.letters, self.options.modern_tone_style) };
         let mut out = Vec::with_capacity(n + 1);

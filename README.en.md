@@ -27,12 +27,12 @@
 
 ---
 
-**Dokey** is a free Vietnamese input method (keyboard) for **macOS** (Intel and Apple Silicon) and **Windows 10/11**. It supports **Telex** and **VNI**, plus experimental Korean 2-beolsik. After every key, Dokey rebuilds the whole word from the keys you typed and checks it against 3,964 Vietnamese syllables, so the text on screen always matches what you typed, including in Chrome, Edge, Claude and Electron apps.
+**Dokey** is a free Vietnamese input method (keyboard) for **macOS** (Intel and Apple Silicon) and **Windows 10/11**. It supports **Telex** and **VNI**, plus experimental Korean 2-beolsik. After every key, Dokey rebuilds the whole word from the keys you typed and checks it against 4,246 Vietnamese syllables, so the text on screen always matches what you typed, including in Chrome, Edge, Claude and Electron apps.
 
 Since 0.6 all of Dokey is written in **Rust**: the typing engine, the Windows app and the macOS app share one workspace and one test suite.
 
 > [!NOTE]
-> **Status of 0.6.0.** Version 0.6.0 (the Rust rewrite) is out as a **pre-release**: get it from the [v0.6.0 page](https://github.com/dhtoan/Dokey/releases/tag/v0.6.0). The stable release is still **0.5.4**, and people on 0.5.4 are not updated automatically yet. The Windows app passes the real-keyboard typing test on CI. The macOS app builds, packages and passes its self-test on CI, but nobody has typed with it on a real Mac yet. See [What has been verified](#what-has-been-verified).
+> **Status of 0.6.** Version 0.6 (the Rust rewrite) is out as a **pre-release**. The latest is 0.6.1, which fixes the word "quốc" not being typeable and other spelling bugs of the same kind: get it from the [v0.6.1 page](https://github.com/dhtoan/Dokey/releases/tag/v0.6.1). The stable release is still **0.5.4**, and people on 0.5.4 are not updated automatically yet. The Windows app passes the real-keyboard typing test on CI. The macOS app builds, packages and passes its self-test on CI, but nobody has typed with it on a real Mac yet. See [What has been verified](#what-has-been-verified).
 
 <div align="center">
 <img src="docs/images/dashboard.png" alt="The Dokey control panel on macOS" width="88%">
@@ -58,7 +58,7 @@ Typing Vietnamese on a computer still runs into the same few problems: character
 | Jumping or doubled characters when typing fast | The correction is injected right where the key is captured. The keys you type next, including Shift, Ctrl and Alt, are queued behind Dokey's text in the order you pressed them |
 | Lost letters in Claude, Notion, the address bar | Dokey selects the old text and types over it in one go; it never reuses the key code of a key you are holding |
 | Text on screen out of sync with the input method | After every key the whole word is rebuilt from the typed keys by a pure function |
-| English words get accents (`windows` → wíndows) | The word is checked against 3,964 syllables; if it is not Vietnamese, the keys stay as typed |
+| English words get accents (`windows` → wíndows) | The word is checked against 4,246 syllables; if it is not Vietnamese, the keys stay as typed |
 | Backspace changes letters you did not delete | Backspace only removes the last character; Dokey steps in only when the tone mark has to move (`hoàn` ⌫ → hòa) |
 
 ## Features
@@ -219,6 +219,9 @@ The rewrite came with a round of keyboard testing: every key was compared with t
 | 9 | macOS updater | If the old app could not be moved aside, the swap script still went on to the command that deletes the installed app | The move is checked on its own; on failure the script stops and deletes nothing |
 | 10 | macOS updater | A `.dmg` without a SHA-256 was checked against the digest of another file in the same release, so it was always refused | Each file uses only its own digest |
 | 11 | macOS | The word counter was written by two threads at once; a damaged setting in `defaults` made the app stop abruptly | The counter is atomic; unknown values fall back to Telex / Unicode |
+| 12 | Engine | The word "quốc" could not be typed with the spelling check on: `quoosc` stayed "quoosc", because the syllable table had no rhyme "ôc" after "qu" | 0.6.1: "quôc" is in the table. `quoos` and `quoon` still stay as typed |
+| 13 | Engine | Names written with `k` before a, o, ô, ơ (Bắc Kạn, Mê Kông, Kơ Tu, Kà Tum), "Mnông", and the two rare rhymes "uêu" and "uyn" (nguều ngoào, màn tuyn) went back to the typed keys | 0.6.1: added to the syllable table (3,964 → 4,246 syllables). `kW` and clusters that English also uses, such as `hr`, `xt`, `pr`, `dr`, were not added, so `href`, `xterm`, `plus` and `drop` stay as typed |
+| 14 | Engine | English words turned into strings that are not Vietnamese: `data` → "dât", `root` → "rôt", `keep` → "kêp", `OOP` → "ÔP" | 0.6.1: a syllable ending in c, ch, p or t is a word only with a sắc or nặng tone; without one, Dokey puts back the typed keys when the word ends. Final `k` (Đăk Hà) is not affected |
 
 ## Architecture
 
@@ -227,7 +230,7 @@ flowchart LR
     K([Key press]) --> T[Capture<br/>event tap / hook]
     T --> E[Dokey Core]
     E --> P[Parser<br/>Telex · VNI]
-    P --> D{3,964 syllables}
+    P --> D{4,246 syllables}
     D -- valid --> R[Rebuild the word]
     D -- no --> W[Keep the typed keys]
     R --> S[Compare with the text on screen]
@@ -258,9 +261,9 @@ For every change the CI pipeline runs `cargo fmt --check`, Clippy with warnings 
 
 | Layer | What it checks | Size |
 |---|---|---|
-| Regression | Hand-written cases, 1,171 English and programming words that must stay as typed, 30 Vietnamese sentences in Telex | 1,380 checks |
-| Round trip | All 3,964 syllables with every valid tone, in Telex and VNI, old tone style, capitals, tone key before the final consonant | 174,057 checks |
-| 0.5.4 golden corpus | 4,000 key sequences; the answer to every key must equal the C++ 0.5.4 engine's | 4,000 sequences |
+| Regression | Hand-written cases, 1,171 English and programming words that must stay as typed, 33 Vietnamese sentences in Telex | 1,405 checks |
+| Round trip | All 4,246 syllables with every valid tone, in Telex and VNI, old tone style, capitals, tone key before the final consonant; a syllable ending in c, ch, p or t typed without its tone must go back to the typed keys | 179,686 checks |
+| 0.5.4 golden corpus | 4,000 key sequences; the answer to every key must equal the C++ 0.5.4 engine's. 17 sequences changed on purpose in 0.6.1 (bugs 12 to 14) and are listed with their new hash in `golden_changed.txt` | 4,000 sequences |
 | Differential fuzzing | Random key sequences run through the C++ 0.5.4 engine and the Rust engine side by side | 5.5 million sequences; 7,574 differ, all because of bug 1 above |
 | Invariants | The engine always knows what is on screen; Backspace removes only the last character; emoji pass through intact | 20,000 random typing sessions |
 | Korean | 2-beolsik syllable composition and the composer's invariants | 53,202 checks |
@@ -270,7 +273,7 @@ For every change the CI pipeline runs `cargo fmt --check`, Clippy with warnings 
 
 ### What has been verified
 
-This table lists exactly what has run against the 0.6.0 code.
+This table lists exactly what has run against the 0.6.0 code. What was run again against the 0.6.1 code has its own row.
 
 | Item | Status |
 |---|---|
@@ -286,7 +289,8 @@ This table lists exactly what has run against the 0.6.0 code.
 | macOS app: 109 tests of the logic, linking the Universal binary (x86_64 + arm64), packaging and ad-hoc signing `Dokey.app`, building the `.dmg`, `Dokey --self-test` (the arm64 build, and the Intel build under Rosetta) | ✅ CI, macOS 15 (Apple Silicon) |
 | macOS control panel: built with AppKit and all 5 pages rendered to images, compared by eye with the Swift version | ✅ CI, macOS 15; layout and content match |
 | macOS app: the menu bar item, the event tap, the Accessibility permission, real typing, the updater | ⚠️ Never run on a real Mac |
-| Daily hand typing with 0.6.0 on a real machine | ❌ Not yet |
+| 0.6.1 code (bugs 12 to 14): the whole workspace test suite; the real typing test `apps/windows/tests/typing-matrix.ps1`, which types with `SendInput` through 12 groups of typing styles (Telex, VNI, old tone style, spelling check off, Quick Telex, Esc, shortcuts, Korean, Ctrl+Shift, 33 sentences), 338 cases at 20 ms and 0 ms per key | ✅ Development machine, Windows 11 x64. Not run on CI, not run on macOS |
+| Daily hand typing with 0.6 on a real machine | ⚠️ Just started on one Windows machine; bug 12 was found this way |
 
 Real-typing results for earlier versions on macOS: [docs/TESTING.md](docs/TESTING.md) (Vietnamese).
 
