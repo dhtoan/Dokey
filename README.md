@@ -271,7 +271,7 @@ Quy trình CI chạy `cargo fmt --check`, Clippy với cảnh báo tính là l�
 
 ### Đã kiểm chứng đến đâu
 
-Bảng này ghi đúng những gì đã chạy với mã 0.6.0. Phần đã chạy lại với mã 0.6.1 nằm ở một dòng riêng.
+Bảng này ghi đúng những gì đã chạy với mã 0.6.0. Các mục ghi "✅ CI" đã chạy lại và qua với mã 0.6.1 (riêng ảnh bảng điều khiển macOS không được so lại bằng mắt); bài gõ thật mới của 0.6.1 nằm ở một dòng riêng.
 
 | Hạng mục | Trạng thái |
 |---|---|
@@ -287,7 +287,7 @@ Bảng này ghi đúng những gì đã chạy với mã 0.6.0. Phần đã ch�
 | Ứng dụng macOS: 109 bài test phần logic, liên kết bản Universal (x86_64 + arm64), đóng gói và ký ad-hoc `Dokey.app`, tạo `.dmg`, `Dokey --self-test` (bản arm64, và bản Intel qua Rosetta) | ✅ CI, macOS 15 (Apple Silicon) |
 | Bảng điều khiển macOS: dựng bằng AppKit và vẽ cả 5 trang ra ảnh, so bằng mắt với bản Swift | ✅ CI, macOS 15; bố cục và nội dung khớp |
 | Ứng dụng macOS: biểu tượng thanh menu, event tap, quyền Trợ năng, gõ thật, tự cập nhật | ⚠️ Chưa chạy lần nào trên máy Mac thật |
-| Mã 0.6.1 (lỗi 12 đến 14): toàn bộ test của workspace; bài gõ thật `apps/windows/tests/typing-matrix.ps1` gõ bằng `SendInput` qua 12 nhóm kiểu gõ (Telex, VNI, kiểu dấu cũ, tắt chính tả, Quick Telex, Esc, gõ tắt, tiếng Hàn, Ctrl+Shift, 33 câu), 338 ca ở 20 ms và 0 ms mỗi phím | ✅ Máy phát triển, Windows 11 x64. Chưa chạy trên CI, chưa chạy trên macOS |
+| Mã 0.6.1 (lỗi 12 đến 14): bài gõ thật `apps/windows/tests/typing-matrix.ps1` gõ bằng `SendInput` qua 12 nhóm kiểu gõ (Telex, VNI, kiểu dấu cũ, tắt chính tả, Quick Telex, Esc, gõ tắt, tiếng Hàn, Ctrl+Shift, 33 câu), 338 ca ở 20 ms và 0 ms mỗi phím | ✅ Máy phát triển, Windows 11 x64 (bản build tại chỗ). Bài này chưa nằm trong CI |
 | Gõ tay hằng ngày bằng bản 0.6 trên máy thật | ⚠️ Mới bắt đầu trên một máy Windows; lỗi 12 được tìm ra từ đây |
 
 Kết quả gõ thật của các bản trước trên macOS: [docs/TESTING.md](docs/TESTING.md).

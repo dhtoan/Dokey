@@ -273,7 +273,7 @@ For every change the CI pipeline runs `cargo fmt --check`, Clippy with warnings 
 
 ### What has been verified
 
-This table lists exactly what has run against the 0.6.0 code. What was run again against the 0.6.1 code has its own row.
+This table lists exactly what has run against the 0.6.0 code. The items marked "✅ CI" ran again and passed against the 0.6.1 code (the macOS control panel images were not compared by eye again); the new real typing test of 0.6.1 has its own row.
 
 | Item | Status |
 |---|---|
@@ -289,7 +289,7 @@ This table lists exactly what has run against the 0.6.0 code. What was run again
 | macOS app: 109 tests of the logic, linking the Universal binary (x86_64 + arm64), packaging and ad-hoc signing `Dokey.app`, building the `.dmg`, `Dokey --self-test` (the arm64 build, and the Intel build under Rosetta) | ✅ CI, macOS 15 (Apple Silicon) |
 | macOS control panel: built with AppKit and all 5 pages rendered to images, compared by eye with the Swift version | ✅ CI, macOS 15; layout and content match |
 | macOS app: the menu bar item, the event tap, the Accessibility permission, real typing, the updater | ⚠️ Never run on a real Mac |
-| 0.6.1 code (bugs 12 to 14): the whole workspace test suite; the real typing test `apps/windows/tests/typing-matrix.ps1`, which types with `SendInput` through 12 groups of typing styles (Telex, VNI, old tone style, spelling check off, Quick Telex, Esc, shortcuts, Korean, Ctrl+Shift, 33 sentences), 338 cases at 20 ms and 0 ms per key | ✅ Development machine, Windows 11 x64. Not run on CI, not run on macOS |
+| 0.6.1 code (bugs 12 to 14): the real typing test `apps/windows/tests/typing-matrix.ps1`, which types with `SendInput` through 12 groups of typing styles (Telex, VNI, old tone style, spelling check off, Quick Telex, Esc, shortcuts, Korean, Ctrl+Shift, 33 sentences), 338 cases at 20 ms and 0 ms per key | ✅ Development machine, Windows 11 x64 (local build). This test is not part of CI |
 | Daily hand typing with 0.6 on a real machine | ⚠️ Just started on one Windows machine; bug 12 was found this way |
 
 Real-typing results for earlier versions on macOS: [docs/TESTING.md](docs/TESTING.md) (Vietnamese).
