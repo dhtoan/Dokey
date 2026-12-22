@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Do Huy Toan (dhtoan). All rights reserved. See LICENSE.
+name: macOS typing
+
+# Real typing with the built Dokey.app on GitHub's macOS runners.
+on:
+  push:
+    branches: [ "macos-typing-test" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  typing:
+    name: Typing (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-14, macos-15, macos-15-intel, macos-26 ]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          rustup update stable --no-self-update && rustup default stable
+          rustup target add x86_64-apple-darwin aarch64-apple-darwin
+      - name: Build Dokey.app
+        run: apps/macos/build.sh
+      - name: Type into TextEdit
+        run: bash apps/macos/tests/typing-ci.sh apps/macos/build/Dokey.app "$RUNNER_TEMP/typing"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-typing-${{ matrix.os }}
+          path: ${{ runner.temp }}/typing

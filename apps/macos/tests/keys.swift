@@ -1,0 +1,80 @@
+// Dokey for macOS - key sender for the real typing test (typing-ci.sh).
+// Copyright (c) 2026 Do Huy Toan. All rights reserved.
+//
+// Posts key presses the way a keyboard does (at the HID event tap, US layout),
+// so they pass through Dokey's event tap like keys typed by hand.
+//
+//   keys trusted          prints yes or no: may this process post and read keys?
+//   keys front            prints the bundle id of the app in front
+//   keys type <text>      types the text; {bs} {ret} {esc} {tab} are named keys
+//   keys cmd <letter>     presses Command with a letter
+//   keys key <name>       presses one named key
+
+import ApplicationServices
+import Cocoa
+
+let letters: [Character: CGKeyCode] = [
+    "a": 0, "s": 1, "d": 2, "f": 3, "h": 4, "g": 5, "z": 6, "x": 7, "c": 8, "v": 9, "b": 11, "q": 12,
+    "w": 13, "e": 14, "r": 15, "y": 16, "t": 17, "1": 18, "2": 19, "3": 20, "4": 21, "6": 22, "5": 23,
+    "=": 24, "9": 25, "7": 26, "-": 27, "8": 28, "0": 29, "]": 30, "o": 31, "u": 32, "[": 33, "i": 34,
+    "p": 35, "l": 37, "j": 38, "'": 39, "k": 40, ";": 41, "\\": 42, ",": 43, "/": 44, "n": 45, "m": 46,
+    ".": 47, " ": 49, "`": 50,
+]
+let named: [String: CGKeyCode] = ["bs": 51, "ret": 36, "esc": 53, "tab": 48, "left": 123, "right": 124]
+
+let delayMs = Int(ProcessInfo.processInfo.environment["KEY_DELAY_MS"] ?? "") ?? 30
+let source = CGEventSource(stateID: .hidSystemState)
+
+func pause(_ ms: Int) {
+    if ms > 0 { usleep(UInt32(ms * 1000)) }
+}
+
+func press(_ code: CGKeyCode, flags: CGEventFlags = []) {
+    for down in [true, false] {
+        guard let event = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down) else {
+            fputs("cannot create a key event\n", stderr)
+            exit(1)
+        }
+        event.flags = flags
+        event.post(tap: .cghidEventTap)
+        pause(delayMs / 2)
+    }
+    pause(delayMs)
+}
+
+func fail(_ message: String) -> Never {
+    fputs(message + "\n", stderr)
+    exit(2)
+}
+
+let arguments = Array(CommandLine.arguments.dropFirst())
+switch arguments.first ?? "" {
+case "trusted":
+    print(AXIsProcessTrusted() ? "yes" : "no")
+case "front":
+    print(NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "none")
+case "type":
+    let text = arguments.dropFirst().joined(separator: " ")
+    var index = text.startIndex
+    while index < text.endIndex {
+        let ch = text[index]
+        if ch == "{", let close = text[index...].firstIndex(of: "}") {
+            let name = String(text[text.index(after: index)..<close])
+            guard let code = named[name] else { fail("unknown key {\(name)}") }
+            press(code)
+            index = text.index(after: close)
+            continue
+        }
+        guard let code = letters[Character(ch.lowercased())] else { fail("cannot type \(ch)") }
+        press(code, flags: ch.isUppercase ? .maskShift : [])
+        index = text.index(after: index)
+    }
+case "cmd":
+    guard let ch = arguments.dropFirst().first?.first, let code = letters[ch] else { fail("usage: keys cmd <letter>") }
+    press(code, flags: .maskCommand)
+case "key":
+    guard let name = arguments.dropFirst().first, let code = named[name] else { fail("usage: keys key <name>") }
+    press(code)
+default:
+    fail("usage: keys trusted | front | type <text> | cmd <letter> | key <name>")
+}
