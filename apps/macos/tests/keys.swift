@@ -2,7 +2,10 @@
 // Copyright (c) 2026 Do Huy Toan. All rights reserved.
 //
 // Posts key presses the way a keyboard does (at the HID event tap, US layout),
-// so they pass through Dokey's event tap like keys typed by hand.
+// so they pass through Dokey's event tap like keys typed by hand. A capital
+// letter presses the Shift key itself around the letter, as a hand does: a
+// letter that only carries the Shift flag reaches an event tap with the case of
+// the key before it.
 //
 //   keys trusted          prints yes or no: may this process post and read keys?
 //   keys front            prints the bundle id of the app in front
@@ -21,6 +24,8 @@ let letters: [Character: CGKeyCode] = [
     ".": 47, " ": 49, "`": 50,
 ]
 let named: [String: CGKeyCode] = ["bs": 51, "ret": 36, "esc": 53, "tab": 48, "left": 123, "right": 124]
+let shiftKey: CGKeyCode = 56
+let commandKey: CGKeyCode = 55
 
 let delayMs = Int(ProcessInfo.processInfo.environment["KEY_DELAY_MS"] ?? "") ?? 30
 let source = CGEventSource(stateID: .hidSystemState)
@@ -29,16 +34,23 @@ func pause(_ ms: Int) {
     if ms > 0 { usleep(UInt32(ms * 1000)) }
 }
 
-func press(_ code: CGKeyCode, flags: CGEventFlags = []) {
-    for down in [true, false] {
-        guard let event = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down) else {
-            fputs("cannot create a key event\n", stderr)
-            exit(1)
-        }
-        event.flags = flags
-        event.post(tap: .cghidEventTap)
-        pause(delayMs / 2)
+func post(_ code: CGKeyCode, down: Bool, flags: CGEventFlags) {
+    guard let event = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down) else {
+        fputs("cannot create a key event\n", stderr)
+        exit(1)
     }
+    event.flags = flags
+    event.post(tap: .cghidEventTap)
+    pause(delayMs / 2)
+}
+
+/// Presses one key; with a modifier, the modifier key goes down before it and up after it.
+func press(_ code: CGKeyCode, holding modifier: (key: CGKeyCode, flag: CGEventFlags)? = nil) {
+    let flags = modifier?.flag ?? []
+    if let modifier = modifier { post(modifier.key, down: true, flags: modifier.flag) }
+    post(code, down: true, flags: flags)
+    post(code, down: false, flags: flags)
+    if let modifier = modifier { post(modifier.key, down: false, flags: []) }
     pause(delayMs)
 }
 
@@ -66,12 +78,12 @@ case "type":
             continue
         }
         guard let code = letters[Character(ch.lowercased())] else { fail("cannot type \(ch)") }
-        press(code, flags: ch.isUppercase ? .maskShift : [])
+        press(code, holding: ch.isUppercase ? (shiftKey, .maskShift) : nil)
         index = text.index(after: index)
     }
 case "cmd":
     guard let ch = arguments.dropFirst().first?.first, let code = letters[ch] else { fail("usage: keys cmd <letter>") }
-    press(code, flags: .maskCommand)
+    press(code, holding: (commandKey, .maskCommand))
 case "key":
     guard let name = arguments.dropFirst().first, let code = named[name] else { fail("usage: keys key <name>") }
     press(code)

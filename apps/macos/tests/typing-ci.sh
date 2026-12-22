@@ -84,43 +84,52 @@ if [ "$CONTROL" != "tieengs vieetj" ]; then
     finish "CANNOT RUN" 3
 fi
 
-# --- Dokey: Vietnamese, Telex, spelling check on (the defaults), no update check.
-defaults write com.dhtoan.dokey.mac vietnamese -bool true
-defaults write com.dhtoan.dokey.mac autoCheckUpdates -bool false
-defaults write com.dhtoan.dokey.mac debugLog -bool true
-rm -f "$HOME/Library/Logs/Dokey.log"
-"$APP/Contents/MacOS/Dokey" > "$OUT/dokey-output.txt" 2>&1 &
-DOKEY_PID=$!
-sleep 7
-if ! kill -0 "$DOKEY_PID" 2>/dev/null; then
-    note "Dokey quit right after it was started:"
-    cat "$OUT/dokey-output.txt" | tee -a "$OUT/result.txt"
-    DOKEY_PID=""
-    finish "FAILED" 1
-fi
-focus_textedit
-
 PASSED=0
 FAILED=0
-FIRST=""
+LAST=""
 run_case() { # keys, expected text
     clear_text
     "$K" type "$1"
     sleep 0.6
-    local got
-    got="$(read_text)"
-    [ -z "$FIRST" ] && FIRST="$got"
-    if [ "$got" = "$2" ]; then
+    LAST="$(read_text)"
+    if [ "$LAST" = "$2" ]; then
         PASSED=$((PASSED + 1))
-        note "ok    $1  ->  $got"
+        note "ok    $1  ->  $LAST"
     else
         FAILED=$((FAILED + 1))
-        note "FAIL  $1  ->  \"$got\" (expected \"$2\")"
+        note "FAIL  $1  ->  \"$LAST\" (expected \"$2\")"
     fi
 }
 
+start_dokey() { # Vietnamese mode (true or false), input method (0 Telex, 1 VNI)
+    if [ -n "$DOKEY_PID" ]; then
+        kill "$DOKEY_PID" 2>/dev/null
+        wait "$DOKEY_PID" 2>/dev/null
+        DOKEY_PID=""
+    fi
+    defaults write com.dhtoan.dokey.mac vietnamese -bool "$1"
+    defaults write com.dhtoan.dokey.mac inputMethod -int "$2"
+    defaults write com.dhtoan.dokey.mac autoCheckUpdates -bool false
+    defaults write com.dhtoan.dokey.mac debugLog -bool true
+    "$APP/Contents/MacOS/Dokey" >> "$OUT/dokey-output.txt" 2>&1 &
+    DOKEY_PID=$!
+    sleep 7
+    if ! kill -0 "$DOKEY_PID" 2>/dev/null; then
+        note "Dokey quit right after it was started:"
+        tee -a "$OUT/result.txt" < "$OUT/dokey-output.txt"
+        DOKEY_PID=""
+        finish "FAILED" 1
+    fi
+    focus_textedit
+}
+
+# --- Telex, with the spelling check on (the defaults).
+rm -f "$HOME/Library/Logs/Dokey.log"
+: > "$OUT/dokey-output.txt"
+note "== Telex"
+start_dokey true 0
 run_case "tieengs vieetj" "tiếng việt"
-if [ "$FIRST" = "tieengs vieetj" ]; then
+if [ "$LAST" = "tieengs vieetj" ]; then
     note "Dokey changed nothing: its event tap is not running."
     if [ "$TRUSTED" != "yes" ]; then
         note "This process has no Accessibility permission, so the tap cannot start here."
@@ -139,8 +148,21 @@ run_case "windows chrome google data root keep " "windows chrome google data roo
 run_case "vieetj{bs}t nam" "việt nam"
 run_case "tieengs{bs}{bs}ng" "tiếng"
 run_case "Vieetj Nam, DDaf Nawngx" "Việt Nam, Đà Nẵng"
+run_case "VIEETJ NAM, DDAWKS LAWKS" "VIỆT NAM, ĐẮK LẮK"
 run_case "nuowc {bs}s" "nước"
 run_case "2026 laf nawm moiws" "2026 là năm mới"
+run_case "gox nhanh khoong nhayr chuwx" "gõ nhanh không nhảy chữ"
+
+note "== VNI"
+start_dokey true 1
+run_case "tie61ng vie65t" "tiếng việt"
+run_case "d9u7o7ng2 ve62 nha2" "đường về nhà"
+run_case "quo61c gia, Ba81c Ka5n" "quốc gia, Bắc Kạn"
+run_case "nam 2026, so61 10" "nam 2026, số 10"
+
+note "== English mode"
+start_dokey false 0
+run_case "tieengs vieetj dduowngf" "tieengs vieetj dduowngf"
 
 note "$PASSED passed, $FAILED failed."
 [ "$FAILED" -eq 0 ] && finish "PASSED" 0
