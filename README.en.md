@@ -32,7 +32,7 @@
 Since 0.6 all of Dokey is written in **Rust**: the typing engine, the Windows app and the macOS app share one workspace and one test suite.
 
 > [!NOTE]
-> **Status of 0.6.0.** The stable release is **0.5.4**. Version 0.6.0 (the Rust rewrite) passes the full engine test suite and the Windows app tests on the development machine. The MSVC builds for Windows and the macOS build run on GitHub Actions and have not run yet with the 0.6.0 code. See [What has been verified](#what-has-been-verified).
+> **Status of 0.6.0.** Version 0.6.0 (the Rust rewrite) is out as a **pre-release**: get it from the [v0.6.0 page](https://github.com/dhtoan/Dokey/releases/tag/v0.6.0). The stable release is still **0.5.4**, and people on 0.5.4 are not updated automatically yet. The Windows app passes the real-keyboard typing test on CI. The macOS app builds, packages and passes its self-test on CI, but nobody has typed with it on a real Mac yet. See [What has been verified](#what-has-been-verified).
 
 <div align="center">
 <img src="docs/images/dashboard.png" alt="The Dokey control panel on macOS" width="88%">
@@ -274,14 +274,17 @@ This table lists exactly what has run against the 0.6.0 code.
 
 | Item | Status |
 |---|---|
-| Engine, C API, command-line tool: full test suite | ✅ Windows 11 x64, development machine |
+| Engine, C API, command-line tool: full test suite | ✅ Development machine (Windows 11 x64) and CI on Ubuntu, macOS 15, Windows Server 2022 |
 | Windows app: x64 release build, 75 tests including the keyboard simulation | ✅ Windows 11 x64, development machine (GNU toolchain) |
 | Windows control panel: 10 pages rendered to images and compared with 0.5.4 | ✅ 9 pages byte-identical; the About page differs in the version and the syllable count |
 | Windows updater: reads the latest release on GitHub, downloads the installer, matches SHA-256 and version | ✅ Development machine (installer not run) |
-| Compiles with Rust 1.85, the minimum supported version | ✅ Engine and Windows app |
-| MSVC builds for x86, x64, ARM64; `Dokey.exe --self-test`; real typing with `SendInput`; installer | ⏳ Workflow ported to Cargo, not yet run with the 0.6.0 code |
+| Compiles with Rust 1.85, the minimum supported version | ✅ Whole workspace, CI on Windows and macOS |
+| MSVC builds for x86, x64, ARM64; tests on x64 and x86; `Dokey.exe --self-test` (hooks install and remove) | ✅ CI, Windows Server 2022 |
+| Real typing with `SendInput`: Notepad, Chrome (text box, autocomplete, rich editor, address bar), the Edge address bar, Korean | ✅ CI, x64 build |
+| Installer: silent install, relaunch of Dokey, clean uninstall | ✅ CI, x64 build |
 | macOS app: type check and Clippy for `aarch64-apple-darwin` and `x86_64-apple-darwin`; tests of the logic (app classification, key delivery, preferences, updates) | ✅ Cross-compiled from Windows, development machine |
-| macOS app: linking, packaging `Dokey.app`, `--self-test`, running the AppKit interface, real typing | ⚠️ Never run. The Rust code of the macOS app has not been executed on a Mac yet; the CI workflow on macOS 15 is written but has not run |
+| macOS app: 109 tests of the logic, linking the Universal binary (x86_64 + arm64), packaging and ad-hoc signing `Dokey.app`, building the `.dmg`, `Dokey --self-test` | ✅ CI, macOS 15 (Apple Silicon) |
+| macOS app: the AppKit interface, the event tap, the Accessibility permission, real typing, the updater | ⚠️ Never run on a real Mac |
 | Daily hand typing with 0.6.0 on a real machine | ❌ Not yet |
 
 Real-typing results for earlier versions on macOS: [docs/TESTING.md](docs/TESTING.md) (Vietnamese).

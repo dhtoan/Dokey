@@ -88,3 +88,22 @@ jobs:
           hdiutil verify apps/macos/build/Dokey-*.dmg
       - name: Self-test
         run: apps/macos/build/Dokey.app/Contents/MacOS/Dokey --self-test
+      - name: Self-test (Intel build under Rosetta)
+        run: |
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+            arch -x86_64 apps/macos/build/Dokey.app/Contents/MacOS/Dokey --self-test
+          else
+            echo "::notice::Rosetta is not installed on this runner; the x86_64 build was not run"
+          fi
+      - name: Render the control panel
+        # Builds the real AppKit control panel off screen and draws every page.
+        run: |
+          apps/macos/build/Dokey.app/Contents/MacOS/Dokey --render-marketing "$RUNNER_TEMP/panel"
+          ls -l "$RUNNER_TEMP/panel"
+          for page in dashboard typing quick apps about; do
+            test -s "$RUNNER_TEMP/panel/$page.png"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-control-panel
+          path: ${{ runner.temp }}/panel

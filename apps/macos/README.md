@@ -6,7 +6,7 @@
 - Giao diện dựng hoàn toàn bằng mã, không dùng storyboard hay xib.
 - Gọi engine trực tiếp qua crate `dokey-core`, không qua API C.
 
-> **Trạng thái bản 0.6.0.** Bản Rust là bản chuyển từng tệp từ mã Swift 0.5.4. Mã đã qua kiểm tra kiểu và Clippy cho cả hai kiến trúc và 109 bài test phần logic, nhưng **chưa từng được liên kết hay chạy trên máy Mac**: lần build đầu tiên trên macOS (CI hoặc `build.sh`) mới là phép thử thật. Bảng đầy đủ: [README](../../README.md#đã-kiểm-chứng-đến-đâu).
+> **Trạng thái bản 0.6.0.** Bản Rust là bản chuyển từng tệp từ mã Swift 0.5.4. Mã đã qua kiểm tra kiểu và Clippy cho cả hai kiến trúc và 109 bài test phần logic, và trên CI (macOS 15) đã liên kết được bản Universal, đóng gói `Dokey.app`, tạo `.dmg` và qua `Dokey --self-test`. Phần **chưa chạy lần nào trên máy Mac thật** là giao diện, event tap, quyền Trợ năng, gõ thật và tự cập nhật; vì vậy 0.6.0 đang phát hành ở dạng bản thử. Bảng đầy đủ: [README](../../README.md#đã-kiểm-chứng-đến-đâu).
 
 ## Build
 

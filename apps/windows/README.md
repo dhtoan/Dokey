@@ -2,7 +2,7 @@
 
 Bộ gõ tiếng Việt cho Windows 10/11 (x86, x64, ARM64). Từ bản 0.6, ứng dụng được viết bằng Rust, gọi thẳng Win32 qua `windows-sys` và dùng lõi [Dokey Core](../../README.md) (`crates/dokey-core`).
 
-> **Trạng thái bản 0.6.0.** Bản Rust đã được build và chạy toàn bộ test (gồm bộ mô phỏng bàn phím) trên một máy Windows 11 x64. Bản build MSVC cho ba kiến trúc, `--self-test`, bài gõ thật bằng `SendInput` và bộ cài chạy trên GitHub Actions (`windows-2022`) và chưa chạy lần nào với mã 0.6.0. Bảng đầy đủ: [README](../../README.md#đã-kiểm-chứng-đến-đâu).
+> **Trạng thái bản 0.6.0.** Bản Rust đã được build và chạy toàn bộ test (gồm bộ mô phỏng bàn phím) trên một máy Windows 11 x64. Bản build MSVC cho ba kiến trúc, `--self-test`, bài gõ thật bằng `SendInput` (Notepad, Chrome, Edge) và bộ cài đã qua trên GitHub Actions (`windows-2022`). Chưa có ai gõ tay hằng ngày bằng bản này. Bảng đầy đủ: [README](../../README.md#đã-kiểm-chứng-đến-đâu).
 
 ## Cài đặt
 

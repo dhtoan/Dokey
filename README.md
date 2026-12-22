@@ -32,7 +32,7 @@
 Từ bản 0.6, toàn bộ Dokey được viết bằng **Rust**: lõi gõ, ứng dụng Windows và ứng dụng macOS dùng chung một workspace, một bộ kiểm thử.
 
 > [!NOTE]
-> **Trạng thái bản 0.6.0.** Bản ổn định đang phát hành là **0.5.4**. Bản 0.6.0 (viết lại bằng Rust) đã qua toàn bộ kiểm thử lõi và kiểm thử ứng dụng Windows trên máy phát triển. Bản build MSVC cho Windows và bản build macOS chạy trên GitHub Actions, và chưa chạy lần nào với mã 0.6.0. Chi tiết ở mục [Đã kiểm chứng đến đâu](#đã-kiểm-chứng-đến-đâu).
+> **Trạng thái bản 0.6.0.** Bản 0.6.0 (viết lại bằng Rust) đang phát hành ở dạng **bản thử (pre-release)**: tải ở [trang v0.6.0](https://github.com/dhtoan/Dokey/releases/tag/v0.6.0). Bản ổn định vẫn là **0.5.4**, và người đang dùng 0.5.4 chưa được tự cập nhật. Bản Windows đã qua bài gõ thật bằng bàn phím trên CI. Bản macOS đã build, đóng gói và qua tự kiểm trên CI, nhưng chưa có ai gõ thử trên máy Mac thật. Chi tiết ở mục [Đã kiểm chứng đến đâu](#đã-kiểm-chứng-đến-đâu).
 
 <div align="center">
 <img src="docs/images/dashboard.png" alt="Bảng điều khiển Dokey trên macOS" width="88%">
@@ -272,14 +272,17 @@ Bảng này ghi đúng những gì đã chạy với mã 0.6.0.
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Lõi gõ, API C, công cụ dòng lệnh: toàn bộ test | ✅ Windows 11 x64, máy phát triển |
+| Lõi gõ, API C, công cụ dòng lệnh: toàn bộ test | ✅ Máy phát triển (Windows 11 x64) và CI trên Ubuntu, macOS 15, Windows Server 2022 |
 | Ứng dụng Windows: build bản release x64, 75 bài test gồm bộ mô phỏng bàn phím | ✅ Windows 11 x64, máy phát triển (toolchain GNU) |
 | Bảng điều khiển Windows: 10 trang vẽ ra ảnh, so với bản 0.5.4 | ✅ 9 trang trùng từng byte; trang Giới thiệu khác ở số phiên bản và số âm tiết |
 | Tự cập nhật trên Windows: đọc bản mới nhất trên GitHub, tải bộ cài, khớp SHA-256 và phiên bản | ✅ Máy phát triển (không chạy bộ cài) |
-| Biên dịch với Rust 1.85, phiên bản tối thiểu | ✅ Lõi và ứng dụng Windows |
-| Build MSVC cho x86, x64, ARM64; `Dokey.exe --self-test`; gõ thật bằng `SendInput`; bộ cài | ⏳ Workflow đã chuyển sang Cargo, chưa chạy với mã 0.6.0 |
+| Biên dịch với Rust 1.85, phiên bản tối thiểu | ✅ Cả workspace, CI trên Windows và macOS |
+| Build MSVC cho x86, x64, ARM64; test trên x64 và x86; `Dokey.exe --self-test` (cài và gỡ hook) | ✅ CI, Windows Server 2022 |
+| Gõ thật bằng `SendInput`: Notepad, Chrome (ô nhập, tự hoàn thành, trình soạn thảo, thanh địa chỉ), thanh địa chỉ Edge, tiếng Hàn | ✅ CI, bản x64 |
+| Bộ cài: cài im lặng, tự mở lại Dokey, gỡ sạch | ✅ CI, bản x64 |
 | Ứng dụng macOS: kiểm tra kiểu và Clippy cho `aarch64-apple-darwin` và `x86_64-apple-darwin`; các bài test phần logic (phân loại ứng dụng, cách gửi phím, tuỳ chọn, cập nhật) | ✅ Biên dịch chéo từ Windows, máy phát triển |
-| Ứng dụng macOS: liên kết, đóng gói `Dokey.app`, `--self-test`, chạy giao diện AppKit, gõ thật | ⚠️ Chưa chạy lần nào. Mã Rust của bản macOS chưa từng được chạy trên máy Mac; workflow CI trên macOS 15 đã viết, chưa chạy |
+| Ứng dụng macOS: 109 bài test phần logic, liên kết bản Universal (x86_64 + arm64), đóng gói và ký ad-hoc `Dokey.app`, tạo `.dmg`, `Dokey --self-test` | ✅ CI, macOS 15 (Apple Silicon) |
+| Ứng dụng macOS: giao diện AppKit, event tap, quyền Trợ năng, gõ thật, tự cập nhật | ⚠️ Chưa chạy lần nào trên máy Mac thật |
 | Gõ tay hằng ngày bằng bản 0.6.0 trên máy thật | ❌ Chưa |
 
 Kết quả gõ thật của các bản trước trên macOS: [docs/TESTING.md](docs/TESTING.md).
