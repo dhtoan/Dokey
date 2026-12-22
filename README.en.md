@@ -283,8 +283,9 @@ This table lists exactly what has run against the 0.6.0 code.
 | Real typing with `SendInput`: Notepad, Chrome (text box, autocomplete, rich editor, address bar), the Edge address bar, Korean | ✅ CI, x64 build |
 | Installer: silent install, relaunch of Dokey, clean uninstall | ✅ CI, x64 build |
 | macOS app: type check and Clippy for `aarch64-apple-darwin` and `x86_64-apple-darwin`; tests of the logic (app classification, key delivery, preferences, updates) | ✅ Cross-compiled from Windows, development machine |
-| macOS app: 109 tests of the logic, linking the Universal binary (x86_64 + arm64), packaging and ad-hoc signing `Dokey.app`, building the `.dmg`, `Dokey --self-test` | ✅ CI, macOS 15 (Apple Silicon) |
-| macOS app: the AppKit interface, the event tap, the Accessibility permission, real typing, the updater | ⚠️ Never run on a real Mac |
+| macOS app: 109 tests of the logic, linking the Universal binary (x86_64 + arm64), packaging and ad-hoc signing `Dokey.app`, building the `.dmg`, `Dokey --self-test` (the arm64 build, and the Intel build under Rosetta) | ✅ CI, macOS 15 (Apple Silicon) |
+| macOS control panel: built with AppKit and all 5 pages rendered to images, compared by eye with the Swift version | ✅ CI, macOS 15; layout and content match |
+| macOS app: the menu bar item, the event tap, the Accessibility permission, real typing, the updater | ⚠️ Never run on a real Mac |
 | Daily hand typing with 0.6.0 on a real machine | ❌ Not yet |
 
 Real-typing results for earlier versions on macOS: [docs/TESTING.md](docs/TESTING.md) (Vietnamese).

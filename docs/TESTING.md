@@ -52,7 +52,7 @@ Các lỗi bộ mô phỏng tìm ra được liệt kê ở [README](../README.m
 
 ### Kết quả với mã 0.6.0
 
-Bảng trạng thái nằm ở [README](../README.md#đã-kiểm-chứng-đến-đâu). Tóm tắt: lõi gõ và ứng dụng Windows đã qua toàn bộ test trên một máy Windows 11 x64 và trên GitHub Actions; ở đó các bản build MSVC, bài gõ thật bằng `SendInput` và bộ cài cũng đã qua. Bản macOS đã build, đóng gói và qua `--self-test` trên GitHub Actions (macOS 15), nhưng giao diện, event tap, gõ thật và tự cập nhật chưa chạy lần nào trên máy Mac thật.
+Bảng trạng thái nằm ở [README](../README.md#đã-kiểm-chứng-đến-đâu). Tóm tắt: lõi gõ và ứng dụng Windows đã qua toàn bộ test trên một máy Windows 11 x64 và trên GitHub Actions; ở đó các bản build MSVC, bài gõ thật bằng `SendInput` và bộ cài cũng đã qua. Bản macOS đã build, đóng gói, qua `--self-test` và vẽ được bảng điều khiển ra ảnh trên GitHub Actions (macOS 15), nhưng event tap, quyền Trợ năng, gõ thật và tự cập nhật chưa chạy lần nào trên máy Mac thật.
 
 ### Hạn chế đã biết
 

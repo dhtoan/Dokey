@@ -281,8 +281,9 @@ Bảng này ghi đúng những gì đã chạy với mã 0.6.0.
 | Gõ thật bằng `SendInput`: Notepad, Chrome (ô nhập, tự hoàn thành, trình soạn thảo, thanh địa chỉ), thanh địa chỉ Edge, tiếng Hàn | ✅ CI, bản x64 |
 | Bộ cài: cài im lặng, tự mở lại Dokey, gỡ sạch | ✅ CI, bản x64 |
 | Ứng dụng macOS: kiểm tra kiểu và Clippy cho `aarch64-apple-darwin` và `x86_64-apple-darwin`; các bài test phần logic (phân loại ứng dụng, cách gửi phím, tuỳ chọn, cập nhật) | ✅ Biên dịch chéo từ Windows, máy phát triển |
-| Ứng dụng macOS: 109 bài test phần logic, liên kết bản Universal (x86_64 + arm64), đóng gói và ký ad-hoc `Dokey.app`, tạo `.dmg`, `Dokey --self-test` | ✅ CI, macOS 15 (Apple Silicon) |
-| Ứng dụng macOS: giao diện AppKit, event tap, quyền Trợ năng, gõ thật, tự cập nhật | ⚠️ Chưa chạy lần nào trên máy Mac thật |
+| Ứng dụng macOS: 109 bài test phần logic, liên kết bản Universal (x86_64 + arm64), đóng gói và ký ad-hoc `Dokey.app`, tạo `.dmg`, `Dokey --self-test` (bản arm64, và bản Intel qua Rosetta) | ✅ CI, macOS 15 (Apple Silicon) |
+| Bảng điều khiển macOS: dựng bằng AppKit và vẽ cả 5 trang ra ảnh, so bằng mắt với bản Swift | ✅ CI, macOS 15; bố cục và nội dung khớp |
+| Ứng dụng macOS: biểu tượng thanh menu, event tap, quyền Trợ năng, gõ thật, tự cập nhật | ⚠️ Chưa chạy lần nào trên máy Mac thật |
 | Gõ tay hằng ngày bằng bản 0.6.0 trên máy thật | ❌ Chưa |
 
 Kết quả gõ thật của các bản trước trên macOS: [docs/TESTING.md](docs/TESTING.md).
