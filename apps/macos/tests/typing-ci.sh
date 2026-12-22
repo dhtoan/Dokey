@@ -4,7 +4,7 @@
 #
 # Starts the built Dokey.app, types Telex keys into TextEdit as a keyboard would
 # (keys.swift posts them at the HID event tap) and reads the text back through
-# the clipboard. It needs a logged-in desktop and the Accessibility permission
+# the Accessibility API, or through the clipboard where that fails. It needs a logged-in desktop and the Accessibility permission
 # for the process that runs it; GitHub's macOS runners grant both.
 #
 #   apps/macos/tests/typing-ci.sh apps/macos/build/Dokey.app [output folder]
@@ -57,6 +57,7 @@ focus_textedit() {
 }
 
 read_text() {
+    "$K" read 2>/dev/null && return
     pbcopy < /dev/null
     "$K" cmd a
     sleep 0.3

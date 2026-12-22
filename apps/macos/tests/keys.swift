@@ -9,6 +9,7 @@
 //
 //   keys trusted          prints yes or no: may this process post and read keys?
 //   keys front            prints the bundle id of the app in front
+//   keys read             prints the text of the focused text box of that app
 //   keys type <text>      types the text; {bs} {ret} {esc} {tab} are named keys
 //   keys cmd <letter>     presses Command with a letter
 //   keys key <name>       presses one named key
@@ -65,6 +66,19 @@ case "trusted":
     print(AXIsProcessTrusted() ? "yes" : "no")
 case "front":
     print(NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "none")
+case "read":
+    // Through the Accessibility API, not the clipboard: newer systems guard the clipboard.
+    guard let app = NSWorkspace.shared.frontmostApplication else { fail("no app is in front") }
+    let application = AXUIElementCreateApplication(app.processIdentifier)
+    var focused: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(application, kAXFocusedUIElementAttribute as CFString, &focused) == .success,
+        let element = focused
+    else { fail("the app in front has no focused element") }
+    var value: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element as! AXUIElement, kAXValueAttribute as CFString, &value) == .success,
+        let text = value as? String
+    else { fail("the focused element has no text") }
+    print(text, terminator: "")
 case "type":
     let text = arguments.dropFirst().joined(separator: " ")
     var index = text.startIndex
@@ -88,5 +102,5 @@ case "key":
     guard let name = arguments.dropFirst().first, let code = named[name] else { fail("usage: keys key <name>") }
     press(code)
 default:
-    fail("usage: keys trusted | front | type <text> | cmd <letter> | key <name>")
+    fail("usage: keys trusted | front | read | type <text> | cmd <letter> | key <name>")
 }
