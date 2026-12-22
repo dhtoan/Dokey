@@ -27,6 +27,7 @@ apps/windows/tests/e2e.ps1 -Exe <Dokey.exe>            # gõ thật bằng SendI
 | Mô phỏng bàn phím Windows | `apps/windows/src/input_tests.rs` | Xem mục dưới |
 | Bảng điều khiển Windows | `apps/windows/src/panel.rs` | Dựng cửa sổ ẩn, xử lý thông điệp, tách chữ. `Dokey.exe --render-panel` vẽ 10 trang ra ảnh để so với bản trước |
 | Tự cập nhật Windows | `apps/windows/src/release.rs`, `updater.rs` | Đọc JSON bản phát hành (kể cả dữ liệu ngẫu nhiên và dữ liệu hỏng), so phiên bản, SHA-256, đọc phiên bản trong tệp `.exe` |
+| Gõ thật trên macOS | `apps/macos/tests/typing-ci.sh`, `keys.swift` | Xem mục "Bài gõ thật trên macOS" |
 | Gõ thật | `apps/windows/tests/e2e.ps1` | `SendInput` vào Notepad, ô nhập thường, ô có gợi ý, ô soạn thảo kiểu Gmail, thanh địa chỉ thật của Chrome và Edge; gõ thường và gõ hết tốc độ |
 
 ### Bộ mô phỏng bàn phím Windows
@@ -52,7 +53,7 @@ Các lỗi bộ mô phỏng tìm ra được liệt kê ở [README](../README.m
 
 ### Kết quả với mã 0.6.0
 
-Bảng trạng thái nằm ở [README](../README.md#đã-kiểm-chứng-đến-đâu). Tóm tắt: lõi gõ và ứng dụng Windows đã qua toàn bộ test trên một máy Windows 11 x64 và trên GitHub Actions; ở đó các bản build MSVC, bài gõ thật bằng `SendInput` và bộ cài cũng đã qua. Bản macOS đã build, đóng gói, qua `--self-test` và vẽ được bảng điều khiển ra ảnh trên GitHub Actions (macOS 15), nhưng event tap, quyền Trợ năng, gõ thật và tự cập nhật chưa chạy lần nào trên máy Mac thật.
+Bảng trạng thái nằm ở [README](../README.md#đã-kiểm-chứng-đến-đâu). Tóm tắt: lõi gõ và ứng dụng Windows đã qua toàn bộ test trên một máy Windows 11 x64 và trên GitHub Actions; ở đó các bản build MSVC, bài gõ thật bằng `SendInput` và bộ cài cũng đã qua. Bản macOS đã build, đóng gói, qua `--self-test` và vẽ được bảng điều khiển ra ảnh trên GitHub Actions (macOS 15), nhưng với mã 0.6.0 chưa có bài gõ thật nào trên macOS. Từ 0.6.1, event tap và việc gõ được kiểm bằng bài `typing-ci.sh` (mục "Bài gõ thật trên macOS" bên dưới); biểu tượng thanh menu, hộp thoại xin quyền Trợ năng và bước tự cập nhật vẫn chưa có người kiểm trên máy Mac thật.
 
 ### Bài gõ thật mọi kiểu gõ (`typing-matrix.ps1`)
 
@@ -64,6 +65,21 @@ cargo build --release -p dokey-windows -p dokey-cli
 ```
 
 Trong lúc bài chạy không được chạm bàn phím và chuột. `-CloseRunning` đóng Dokey đang chạy và mở lại khi xong. Kết quả với mã 0.6.1 trên một máy Windows 11 x64: 338 ca, 0 lỗi. Lần chạy đầu với bản 0.6.0 báo 8 lượt gõ sai ở 3 ca; cả 3 là lỗi của chính bài test (kỳ vọng viết sai, hoặc thiếu dấu cách kết thúc từ), không phải của Dokey. Bài này chưa nằm trong CI.
+
+### Bài gõ thật trên macOS (`typing-ci.sh`)
+
+`apps/macos/tests/typing-ci.sh` biên dịch một trình gửi phím nhỏ (`keys.swift`), mở TextEdit, chạy `Dokey.app` rồi gõ 20 ca qua ba vòng: Telex (15 ca: chữ thường, chữ hoa, Backspace giữa từ, từ tiếng Anh phải giữ nguyên, "quốc", "Bắc Kạn"), VNI (4 ca) và chế độ tiếng Anh (1 ca). Phím được gửi ở tầng HID (`CGEventPost`), nên đi qua event tap của Dokey như phím gõ tay; chữ được đọc lại qua Accessibility (`AXValue` của ô đang nhận phím), hoặc qua clipboard nếu cách đó không được. Trước khi chạy Dokey, bài gõ một lần đối chứng: không có Dokey thì phím phải hiện nguyên.
+
+```bash
+apps/macos/build.sh
+bash apps/macos/tests/typing-ci.sh apps/macos/build/Dokey.app
+```
+
+Tiến trình chạy bài cần quyền Trợ năng; máy macOS của GitHub Actions cấp sẵn. Mã thoát: 0 là qua, 1 là Dokey gõ sai, 3 là máy không chạy được bài (không có quyền, hoặc phím không tới TextEdit). Trong CI, mã 3 chỉ ghi cảnh báo.
+
+Kết quả với mã 0.6.1 trên máy của GitHub (macOS 15 (máy Intel)): 20/20, cả với ứng dụng build từ mã nguồn lẫn `Dokey.app` lấy từ tệp `Dokey-0.6.1.dmg` đã phát hành. Hai điều rút ra khi dựng bài này, đều là của bài test chứ không phải của Dokey: chữ hoa phải được gửi kèm phím Shift thật (một phím chỉ mang cờ Shift tới event tap với kiểu hoa/thường của phím trước nó), và trên macOS 26 không đọc được clipboard từ tiến trình chạy nền.
+
+Bài này không thay được người dùng thật: nó không bấm vào biểu tượng trên thanh menu, không dùng bảng điều khiển bằng chuột, không đi qua hộp thoại xin quyền Trợ năng và không chạy bước tự cập nhật.
 
 ### Hạn chế đã biết
 

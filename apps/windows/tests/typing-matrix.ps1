@@ -482,7 +482,12 @@ try {
         Start-Sleep -Milliseconds 100
     }
     if ($script:hwnd -eq [IntPtr]::Zero) { throw 'The test window did not open.' }
-    $script:edit = [DokeyT]::FirstChild($script:hwnd)
+    # The window can be found a moment before its text box exists.
+    foreach ($i in 1..50) {
+        $script:edit = [DokeyT]::FirstChild($script:hwnd)
+        if ($script:edit -ne [IntPtr]::Zero) { break }
+        Start-Sleep -Milliseconds 100
+    }
     if ($script:edit -eq [IntPtr]::Zero) { throw 'The text box was not found.' }
     Start-Sleep -Milliseconds 500
 

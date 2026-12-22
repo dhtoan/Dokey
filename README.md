@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/banner.png" alt="Dokey: bộ gõ tiếng Việt cho macOS và Windows" width="100%">
+<img src="docs/images/hero.webp" alt="Dokey: bộ gõ tiếng Việt cho macOS và Windows. Gõ đúng ngay lần đầu, không nhảy chữ, không mất chữ" width="100%">
 
 <br>
 
@@ -32,7 +32,16 @@
 Từ bản 0.6, toàn bộ Dokey được viết bằng **Rust**: lõi gõ, ứng dụng Windows và ứng dụng macOS dùng chung một workspace, một bộ kiểm thử.
 
 > [!NOTE]
-> **Trạng thái bản 0.6.** Bản 0.6 (viết lại bằng Rust) đang phát hành ở dạng **bản thử (pre-release)**; bản mới nhất là 0.6.1, sửa lỗi không gõ được "quốc" và các lỗi chính tả cùng loại: tải ở [trang v0.6.1](https://github.com/dhtoan/Dokey/releases/tag/v0.6.1). Bản ổn định vẫn là **0.5.4**, và người đang dùng 0.5.4 chưa được tự cập nhật. Bản Windows đã qua bài gõ thật bằng bàn phím trên CI. Bản macOS đã build, đóng gói và qua tự kiểm trên CI, nhưng chưa có ai gõ thử trên máy Mac thật. Chi tiết ở mục [Đã kiểm chứng đến đâu](#đã-kiểm-chứng-đến-đâu).
+> **0.6.1 là bản chính thức.** Dokey 0.6 được viết lại hoàn toàn bằng Rust, và người đang dùng 0.5.4 sẽ được mời cập nhật ngay trong ứng dụng. Trước khi phát hành, chính các tệp cài đặt đã đăng được gõ thử bằng phím thật: bản Windows qua 338 ca trên Windows 11, bản macOS qua 20 ca trong TextEdit trên macOS 15 (máy Intel). Riêng trên Mac, phần gõ mới được kiểm tự động trên máy của GitHub, chưa có người dùng hằng ngày; nếu gặp lỗi, xin [báo ở Issues](https://github.com/dhtoan/Dokey/issues). Chi tiết ở mục [Đã kiểm chứng đến đâu](#đã-kiểm-chứng-đến-đâu).
+
+<table>
+<tr>
+<td align="center" width="25%"><b>4.246</b><br><sub>âm tiết tiếng Việt<br>đối chiếu sau mỗi phím</sub></td>
+<td align="center" width="25%"><b>179.686</b><br><sub>phép kiểm khứ hồi<br>Telex và VNI</sub></td>
+<td align="center" width="25%"><b>5,5 triệu</b><br><sub>chuỗi phím ngẫu nhiên<br>so từng phím với lõi 0.5.4</sub></td>
+<td align="center" width="25%"><b>0</b><br><sub>thư viện ngoài<br>trong lõi gõ</sub></td>
+</tr>
+</table>
 
 <div align="center">
 <img src="docs/images/dashboard.png" alt="Bảng điều khiển Dokey trên macOS" width="88%">
@@ -48,6 +57,10 @@ Từ bản 0.6, toàn bộ Dokey được viết bằng **Rust**: lõi gõ, ứn
 Tất cả nằm ở trang [Releases](https://github.com/dhtoan/Dokey/releases/latest). Mỗi bản phát hành có tệp `SHA256SUMS.txt` để bạn đối chiếu tệp tải về.
 
 ## Vì sao có Dokey
+
+<div align="center">
+<img src="docs/images/engine.webp" alt="Chuỗi phím dduowngf đi qua Dokey Core và thành chữ đường" width="100%">
+</div>
 
 Gõ tiếng Việt trên máy tính vẫn hay gặp vài lỗi khó chịu: chữ nhảy trong Chrome, mất chữ trong ô chat của ứng dụng Electron, từ tiếng Anh bị thêm dấu, chữ trên màn hình lệch với những gì bộ gõ đang nhớ. Dokey được viết từ đầu để xử lý các lỗi đó ở gốc.
 
@@ -192,7 +205,11 @@ Chi tiết: [apps/windows/README.md](apps/windows/README.md).
 
 Bản 0.6 thay toàn bộ mã C++ và Swift bằng Rust. Cách gõ không đổi: lõi mới trả lời từng phím giống lõi 0.5.4, trừ những chỗ sửa lỗi liệt kê bên dưới.
 
-| | 0.5.4 | 0.6.0 |
+<div align="center">
+<img src="docs/images/platforms.webp" alt="Một lõi Dokey Core viết bằng Rust dùng chung cho ứng dụng macOS và ứng dụng Windows" width="100%">
+</div>
+
+| | 0.5.4 | 0.6 |
 |---|---|---|
 | Lõi gõ | C++17 | Rust, không thư viện ngoài, cấm `unsafe` ở mức trình biên dịch |
 | Ứng dụng Windows | C++ Win32 | Rust gọi thẳng Win32 (`windows-sys`) |
@@ -255,6 +272,10 @@ Dokey/
 
 ## Chất lượng và kiểm thử
 
+<div align="center">
+<img src="docs/images/quality.webp" alt="Mỗi thay đổi của Dokey đi qua nhiều lớp kiểm thử tự động" width="100%">
+</div>
+
 Quy trình CI chạy `cargo fmt --check`, Clippy với cảnh báo tính là lỗi, và toàn bộ test trên Linux, macOS và Windows cho mỗi thay đổi. Mã `unsafe` chỉ có ở lớp gọi hệ điều hành và ở API C, mỗi khối kèm một dòng giải thích vì sao an toàn.
 
 | Lớp kiểm thử | Nội dung | Quy mô |
@@ -267,7 +288,8 @@ Quy trình CI chạy `cargo fmt --check`, Clippy với cảnh báo tính là l�
 | Tiếng Hàn | Ghép âm tiết 2-beolsik và các bất biến của bộ ghép | 53.202 phép kiểm |
 | Mô phỏng bàn phím Windows | Bàn phím ảo, ô nhập có gợi ý tự hoàn thành, luồng gửi phím bị làm chậm. Kết quả khi chậm phải trùng kết quả tức thời | 18.000 lượt chậm, 6.000 lượt đối chiếu với lõi, 3.000 chuỗi sự kiện ngẫu nhiên |
 | Kiểm tra ngược | Tắt cơ chế xếp hàng phím bổ trợ thì 6 bài mô phỏng phải báo lỗi | 6/6 |
-| Gõ thật trên CI | `SendInput` vào Notepad, ô nhập có gợi ý, thanh địa chỉ thật của Chrome và Edge | Workflow `windows-app.yml` |
+| Gõ thật trên CI, Windows | `SendInput` vào Notepad, ô nhập có gợi ý, thanh địa chỉ thật của Chrome và Edge | Workflow `windows-app.yml` |
+| Gõ thật trên CI, macOS | Mở TextEdit, gửi phím ở tầng HID như bàn phím thật, đọc lại chữ qua Accessibility: Telex, VNI, chữ hoa, Backspace, từ tiếng Anh, chế độ tiếng Anh | 20 ca, `apps/macos/tests/typing-ci.sh`, workflow `ci.yml` |
 
 ### Đã kiểm chứng đến đâu
 
@@ -286,8 +308,11 @@ Bảng này ghi đúng những gì đã chạy với mã 0.6.0. Các mục ghi "
 | Ứng dụng macOS: kiểm tra kiểu và Clippy cho `aarch64-apple-darwin` và `x86_64-apple-darwin`; các bài test phần logic (phân loại ứng dụng, cách gửi phím, tuỳ chọn, cập nhật) | ✅ Biên dịch chéo từ Windows, máy phát triển |
 | Ứng dụng macOS: 109 bài test phần logic, liên kết bản Universal (x86_64 + arm64), đóng gói và ký ad-hoc `Dokey.app`, tạo `.dmg`, `Dokey --self-test` (bản arm64, và bản Intel qua Rosetta) | ✅ CI, macOS 15 (Apple Silicon) |
 | Bảng điều khiển macOS: dựng bằng AppKit và vẽ cả 5 trang ra ảnh, so bằng mắt với bản Swift | ✅ CI, macOS 15; bố cục và nội dung khớp |
-| Ứng dụng macOS: biểu tượng thanh menu, event tap, quyền Trợ năng, gõ thật, tự cập nhật | ⚠️ Chưa chạy lần nào trên máy Mac thật |
-| Mã 0.6.1 (lỗi 12 đến 14): bài gõ thật `apps/windows/tests/typing-matrix.ps1` gõ bằng `SendInput` qua 12 nhóm kiểu gõ (Telex, VNI, kiểu dấu cũ, tắt chính tả, Quick Telex, Esc, gõ tắt, tiếng Hàn, Ctrl+Shift, 33 câu), 338 ca ở 20 ms và 0 ms mỗi phím | ✅ Máy phát triển, Windows 11 x64 (bản build tại chỗ). Bài này chưa nằm trong CI |
+| Ứng dụng macOS, gõ thật: `apps/macos/tests/typing-ci.sh` chạy `Dokey.app`, gửi phím ở tầng HID vào TextEdit và đọc lại chữ; 20 ca (Telex, VNI, chữ hoa, Backspace, từ tiếng Anh, chế độ tiếng Anh), với ứng dụng build từ mã nguồn và với `Dokey.app` lấy từ tệp `Dokey-0.6.1.dmg` đã phát hành | ✅ Máy CI của GitHub: macOS 15 (máy Intel) |
+| Tệp `Dokey-0.6.1.dmg` đã phát hành: khớp SHA-256, đúng mã định danh và số phiên bản mà bộ cập nhật của 0.5.4 đòi hỏi, chữ ký ad-hoc hợp lệ, bản Universal, `--self-test` | ✅ Máy CI của GitHub, cùng các máy trên |
+| Ứng dụng macOS: biểu tượng thanh menu, bảng điều khiển khi dùng bằng chuột, hộp thoại xin quyền Trợ năng, tự cập nhật từ 0.5.4 | ⚠️ Chưa có người kiểm trên máy Mac thật |
+| Bộ cài `Dokey-0.6.1-Windows-Setup.exe` đã phát hành: khớp SHA-256, số phiên bản nhúng 0.6.1 (bộ cập nhật của 0.5.4 đòi hỏi), cài đè im lặng lên bản đang chạy rồi tự mở lại | ✅ Máy phát triển, Windows 11 x64 |
+| Mã 0.6.1 (lỗi 12 đến 14): bài gõ thật `apps/windows/tests/typing-matrix.ps1` gõ bằng `SendInput` qua 12 nhóm kiểu gõ (Telex, VNI, kiểu dấu cũ, tắt chính tả, Quick Telex, Esc, gõ tắt, tiếng Hàn, Ctrl+Shift, 33 câu), 338 ca ở 20 ms và 0 ms mỗi phím | ✅ Máy phát triển, Windows 11 x64: 338/338 với bản build tại chỗ và với `Dokey.exe` cài từ bộ cài 0.6.1 đã phát hành. Bài này chưa nằm trong CI |
 | Gõ tay hằng ngày bằng bản 0.6 trên máy thật | ⚠️ Mới bắt đầu trên một máy Windows; lỗi 12 được tìm ra từ đây |
 
 Kết quả gõ thật của các bản trước trên macOS: [docs/TESTING.md](docs/TESTING.md).

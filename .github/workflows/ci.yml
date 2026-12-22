@@ -95,6 +95,21 @@ jobs:
           else
             echo "::notice::Rosetta is not installed on this runner; the x86_64 build was not run"
           fi
+      - name: Real typing in TextEdit
+        # Starts Dokey.app and types into TextEdit with real key events.
+        run: |
+          code=0
+          bash apps/macos/tests/typing-ci.sh apps/macos/build/Dokey.app "$RUNNER_TEMP/typing" || code=$?
+          if [ "$code" = 3 ]; then
+            echo "::warning::The typing test could not run on this runner"
+            exit 0
+          fi
+          exit "$code"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-typing
+          path: ${{ runner.temp }}/typing
       - name: Render the control panel
         # Builds the real AppKit control panel off screen and draws every page.
         run: |

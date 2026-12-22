@@ -3,7 +3,7 @@
 > Dokey is a free Vietnamese and Korean input method (bộ gõ tiếng Việt, 한글 입력기) for macOS 10.13+ (Intel and Apple Silicon) and
 > Windows 10/11, by Do Huy Toan (dhtoan). Telex and VNI, spell checking against 4,246 Vietnamese syllables,
 > English words kept as typed, and no jumbled or lost letters in Chrome, Edge, ChatGPT, Claude and Electron apps.
-> Current version 0.5.0. Proprietary, free for personal use. Written from scratch (no Unikey/OpenKey code).
+> Current version 0.6.1. Proprietary, free for personal use. Written from scratch (no Unikey/OpenKey code).
 
 ## Key facts
 - Install on macOS: `gh release download -R dhtoan/Dokey --pattern install-macos.sh --dir /tmp --clobber && bash /tmp/install-macos.sh`, then enable Accessibility permission.

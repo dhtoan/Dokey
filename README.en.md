@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/banner.png" alt="Dokey: a Vietnamese input method for macOS and Windows" width="100%">
+<img src="docs/images/hero-en.webp" alt="Dokey: a Vietnamese input method for macOS and Windows. Right the first time, no jumbled letters, no lost letters" width="100%">
 
 <br>
 
@@ -32,7 +32,16 @@
 Since 0.6 all of Dokey is written in **Rust**: the typing engine, the Windows app and the macOS app share one workspace and one test suite.
 
 > [!NOTE]
-> **Status of 0.6.** Version 0.6 (the Rust rewrite) is out as a **pre-release**. The latest is 0.6.1, which fixes the word "quốc" not being typeable and other spelling bugs of the same kind: get it from the [v0.6.1 page](https://github.com/dhtoan/Dokey/releases/tag/v0.6.1). The stable release is still **0.5.4**, and people on 0.5.4 are not updated automatically yet. The Windows app passes the real-keyboard typing test on CI. The macOS app builds, packages and passes its self-test on CI, but nobody has typed with it on a real Mac yet. See [What has been verified](#what-has-been-verified).
+> **0.6.1 is the official release.** Dokey 0.6 is a full rewrite in Rust, and people on 0.5.4 are offered the update inside the app. Before the release, the published installers themselves were typed into with real key events: the Windows app passed 338 cases on Windows 11, and the macOS app passed 20 cases in TextEdit on macOS 15 (Intel). On the Mac, typing has so far been checked automatically on GitHub's machines, not by a person using it every day; if you hit a bug, please [open an issue](https://github.com/dhtoan/Dokey/issues). See [What has been verified](#what-has-been-verified).
+
+<table>
+<tr>
+<td align="center" width="25%"><b>4,246</b><br><sub>Vietnamese syllables<br>checked after every key</sub></td>
+<td align="center" width="25%"><b>179,686</b><br><sub>round-trip checks<br>in Telex and VNI</sub></td>
+<td align="center" width="25%"><b>5.5 million</b><br><sub>random key sequences compared<br>key by key with the 0.5.4 engine</sub></td>
+<td align="center" width="25%"><b>0</b><br><sub>third-party libraries<br>in the typing engine</sub></td>
+</tr>
+</table>
 
 <div align="center">
 <img src="docs/images/dashboard.png" alt="The Dokey control panel on macOS" width="88%">
@@ -48,6 +57,10 @@ Since 0.6 all of Dokey is written in **Rust**: the typing engine, the Windows ap
 Everything is on the [Releases](https://github.com/dhtoan/Dokey/releases/latest) page. Each release ships a `SHA256SUMS.txt` file so you can check what you downloaded.
 
 ## Why Dokey
+
+<div align="center">
+<img src="docs/images/engine.webp" alt="The keys dduowngf pass through Dokey Core and become the word đường" width="100%">
+</div>
 
 The interface is in Vietnamese (and Korean on a Korean system); the labels below give the on-screen text in quotes.
 
@@ -194,7 +207,11 @@ Details: [apps/windows/README.md](apps/windows/README.md) (Vietnamese).
 
 Version 0.6 replaces all the C++ and Swift code with Rust. Typing behaviour is unchanged: the new engine answers every key the way the 0.5.4 engine did, except for the fixes listed below.
 
-| | 0.5.4 | 0.6.0 |
+<div align="center">
+<img src="docs/images/platforms.webp" alt="One Dokey Core engine written in Rust, shared by the macOS app and the Windows app" width="100%">
+</div>
+
+| | 0.5.4 | 0.6 |
 |---|---|---|
 | Typing engine | C++17 | Rust, no dependencies, `unsafe` forbidden by the compiler |
 | Windows app | C++ Win32 | Rust calling Win32 directly (`windows-sys`) |
@@ -257,6 +274,10 @@ Dokey/
 
 ## Quality and testing
 
+<div align="center">
+<img src="docs/images/quality.webp" alt="Every change to Dokey goes through several layers of automated tests" width="100%">
+</div>
+
 For every change the CI pipeline runs `cargo fmt --check`, Clippy with warnings as errors, and the full test suite on Linux, macOS and Windows. `unsafe` code exists only where Dokey calls the operating system and in the C API, and every block carries a line that says why it is sound.
 
 | Layer | What it checks | Size |
@@ -269,7 +290,8 @@ For every change the CI pipeline runs `cargo fmt --check`, Clippy with warnings 
 | Korean | 2-beolsik syllable composition and the composer's invariants | 53,202 checks |
 | Windows keyboard simulation | A virtual keyboard, a text box with autocomplete, and a delayed sender thread. The delayed result must equal the instant one | 18,000 delayed runs, 6,000 runs against the engine, 3,000 random event sequences |
 | Mutation check | With modifier queueing switched off, 6 simulation tests must fail | 6/6 |
-| Real typing on CI | `SendInput` into Notepad, a text box with autocomplete, and the real address bars of Chrome and Edge | `windows-app.yml` workflow |
+| Real typing on CI, Windows | `SendInput` into Notepad, a text box with autocomplete, and the real address bars of Chrome and Edge | `windows-app.yml` workflow |
+| Real typing on CI, macOS | Opens TextEdit, posts keys at the HID level like a keyboard and reads the text back through Accessibility: Telex, VNI, capitals, Backspace, English words, English mode | 20 cases, `apps/macos/tests/typing-ci.sh`, `ci.yml` workflow |
 
 ### What has been verified
 
@@ -288,8 +310,11 @@ This table lists exactly what has run against the 0.6.0 code. The items marked "
 | macOS app: type check and Clippy for `aarch64-apple-darwin` and `x86_64-apple-darwin`; tests of the logic (app classification, key delivery, preferences, updates) | ✅ Cross-compiled from Windows, development machine |
 | macOS app: 109 tests of the logic, linking the Universal binary (x86_64 + arm64), packaging and ad-hoc signing `Dokey.app`, building the `.dmg`, `Dokey --self-test` (the arm64 build, and the Intel build under Rosetta) | ✅ CI, macOS 15 (Apple Silicon) |
 | macOS control panel: built with AppKit and all 5 pages rendered to images, compared by eye with the Swift version | ✅ CI, macOS 15; layout and content match |
-| macOS app: the menu bar item, the event tap, the Accessibility permission, real typing, the updater | ⚠️ Never run on a real Mac |
-| 0.6.1 code (bugs 12 to 14): the real typing test `apps/windows/tests/typing-matrix.ps1`, which types with `SendInput` through 12 groups of typing styles (Telex, VNI, old tone style, spelling check off, Quick Telex, Esc, shortcuts, Korean, Ctrl+Shift, 33 sentences), 338 cases at 20 ms and 0 ms per key | ✅ Development machine, Windows 11 x64 (local build). This test is not part of CI |
+| macOS app, real typing: `apps/macos/tests/typing-ci.sh` runs `Dokey.app`, posts keys at the HID level into TextEdit and reads the text back; 20 cases (Telex, VNI, capitals, Backspace, English words, English mode), with the app built from source and with the `Dokey.app` inside the released `Dokey-0.6.1.dmg` | ✅ GitHub's CI machines: macOS 15 (Intel) |
+| The released `Dokey-0.6.1.dmg`: SHA-256 matches, the bundle identifier and version are what the 0.5.4 updater requires, the ad-hoc signature verifies, Universal binary, `--self-test` | ✅ GitHub's CI machines, the same ones |
+| macOS app: the menu bar item, the control panel used with a mouse, the Accessibility permission dialog, the update from 0.5.4 | ⚠️ Not checked by a person on a real Mac yet |
+| The released `Dokey-0.6.1-Windows-Setup.exe`: SHA-256 matches, embedded version 0.6.1 (required by the 0.5.4 updater), silent install over the running app and relaunch | ✅ Development machine, Windows 11 x64 |
+| 0.6.1 code (bugs 12 to 14): the real typing test `apps/windows/tests/typing-matrix.ps1`, which types with `SendInput` through 12 groups of typing styles (Telex, VNI, old tone style, spelling check off, Quick Telex, Esc, shortcuts, Korean, Ctrl+Shift, 33 sentences), 338 cases at 20 ms and 0 ms per key | ✅ Development machine, Windows 11 x64: 338/338 with the local build and with the `Dokey.exe` installed by the released 0.6.1 installer. This test is not part of CI |
 | Daily hand typing with 0.6 on a real machine | ⚠️ Just started on one Windows machine; bug 12 was found this way |
 
 Real-typing results for earlier versions on macOS: [docs/TESTING.md](docs/TESTING.md) (Vietnamese).

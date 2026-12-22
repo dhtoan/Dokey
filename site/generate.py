@@ -25,7 +25,7 @@ with open(os.path.join(HERE, "..", "Cargo.toml"), encoding="utf-8") as f:
 # While the newest version is a pre-release, the site shows the stable one:
 # its download links go to /releases/latest. Set to None once the version in
 # Cargo.toml is the stable release.
-STABLE_VERSION = "0.5.4"
+STABLE_VERSION = None
 if STABLE_VERSION:
     VERSION = STABLE_VERSION
 
