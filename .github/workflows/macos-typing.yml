@@ -1,7 +1,8 @@
 # Copyright (c) 2026 Do Huy Toan (dhtoan). All rights reserved. See LICENSE.
 name: macOS typing
 
-# Real typing with the built Dokey.app on GitHub's macOS runners.
+# Real typing with Dokey.app on GitHub's macOS runners: the app built from this
+# commit, and the app inside the released disk image.
 on:
   push:
     branches: [ "macos-typing-test" ]
@@ -17,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ macos-14, macos-15, macos-15-intel, macos-26 ]
+        os: [ macos-15, macos-15-intel, macos-26 ]
     steps:
       - uses: actions/checkout@v4
       - name: Toolchain
@@ -26,8 +27,31 @@ jobs:
           rustup target add x86_64-apple-darwin aarch64-apple-darwin
       - name: Build Dokey.app
         run: apps/macos/build.sh
-      - name: Type into TextEdit
-        run: bash apps/macos/tests/typing-ci.sh apps/macos/build/Dokey.app "$RUNNER_TEMP/typing"
+      - name: Type into TextEdit (the app built from this commit)
+        run: bash apps/macos/tests/typing-ci.sh apps/macos/build/Dokey.app "$RUNNER_TEMP/typing/built"
+      - name: Released disk image (what the 0.5.4 updater checks)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v0.6.1
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/released"
+          mkdir -p "$D"
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p 'Dokey-*.dmg' -p SHA256SUMS.txt -D "$D"
+          (cd "$D" && grep '\.dmg$' SHA256SUMS.txt | shasum -a 256 -c -)
+          hdiutil attach "$D"/Dokey-*.dmg -nobrowse -readonly -mountpoint "$D/mount"
+          APP="$D/mount/Dokey.app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")" = com.dhtoan.dokey.mac
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = "${TAG#v}"
+          ditto "$APP" "$D/Dokey.app"
+          hdiutil detach "$D/mount"
+          codesign --verify --deep --strict --verbose=2 "$D/Dokey.app"
+          lipo "$D/Dokey.app/Contents/MacOS/Dokey" -verify_arch x86_64 arm64
+          "$D/Dokey.app/Contents/MacOS/Dokey" --self-test
+      - name: Type into TextEdit (the released app)
+        if: always()
+        run: bash apps/macos/tests/typing-ci.sh "$RUNNER_TEMP/released/Dokey.app" "$RUNNER_TEMP/typing/released"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
