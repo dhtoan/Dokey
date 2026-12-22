@@ -77,7 +77,9 @@ bash apps/macos/tests/typing-ci.sh apps/macos/build/Dokey.app
 
 Tiến trình chạy bài cần quyền Trợ năng; máy macOS của GitHub Actions cấp sẵn. Mã thoát: 0 là qua, 1 là Dokey gõ sai, 3 là máy không chạy được bài (không có quyền, hoặc phím không tới TextEdit). Trong CI, mã 3 chỉ ghi cảnh báo.
 
-Kết quả với mã 0.6.1 trên máy của GitHub (macOS 15 (máy Intel)): 20/20, cả với ứng dụng build từ mã nguồn lẫn `Dokey.app` lấy từ tệp `Dokey-0.6.1.dmg` đã phát hành. Hai điều rút ra khi dựng bài này, đều là của bài test chứ không phải của Dokey: chữ hoa phải được gửi kèm phím Shift thật (một phím chỉ mang cờ Shift tới event tap với kiểu hoa/thường của phím trước nó), và trên macOS 26 không đọc được clipboard từ tiến trình chạy nền.
+Kết quả với mã 0.6.1 trên máy của GitHub (macOS 15 (máy Intel)): 20/20, cả với ứng dụng build từ mã nguồn lẫn `Dokey.app` lấy từ tệp `Dokey-0.6.1.dmg` đã phát hành. Trên máy Apple Silicon (macOS 15) mới có một lượt, với phiên bản đầu của bài test và ứng dụng build từ mã nguồn: 12/13 ca, ca chữ hoa sai vì lý do nêu ngay dưới đây (máy Intel sai y hệt với phiên bản đó). Bài đã sửa chưa chạy lại được trên Apple Silicon vì GitHub thiếu máy arm64 vào ngày phát hành; trên macOS 26 bài cũng chưa chạy trọn lần nào.
+
+Hai điều rút ra khi dựng bài này, đều là của bài test chứ không phải của Dokey: chữ hoa phải được gửi kèm phím Shift thật (một phím chỉ mang cờ Shift tới event tap với kiểu hoa/thường của phím trước nó), và trên macOS 26 không đọc được clipboard từ tiến trình chạy nền.
 
 Bài này không thay được người dùng thật: nó không bấm vào biểu tượng trên thanh menu, không dùng bảng điều khiển bằng chuột, không đi qua hộp thoại xin quyền Trợ năng và không chạy bước tự cập nhật.
 

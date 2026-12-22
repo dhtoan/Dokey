@@ -32,7 +32,7 @@
 Từ bản 0.6, toàn bộ Dokey được viết bằng **Rust**: lõi gõ, ứng dụng Windows và ứng dụng macOS dùng chung một workspace, một bộ kiểm thử.
 
 > [!NOTE]
-> **0.6.1 là bản chính thức.** Dokey 0.6 được viết lại hoàn toàn bằng Rust, và người đang dùng 0.5.4 sẽ được mời cập nhật ngay trong ứng dụng. Trước khi phát hành, chính các tệp cài đặt đã đăng được gõ thử bằng phím thật: bản Windows qua 338 ca trên Windows 11, bản macOS qua 20 ca trong TextEdit trên macOS 15 (máy Intel). Riêng trên Mac, phần gõ mới được kiểm tự động trên máy của GitHub, chưa có người dùng hằng ngày; nếu gặp lỗi, xin [báo ở Issues](https://github.com/dhtoan/Dokey/issues). Chi tiết ở mục [Đã kiểm chứng đến đâu](#đã-kiểm-chứng-đến-đâu).
+> **0.6.1 là bản chính thức.** Dokey 0.6 được viết lại hoàn toàn bằng Rust, và người đang dùng 0.5.4 sẽ được mời cập nhật ngay trong ứng dụng. Trước khi phát hành, chính các tệp cài đặt đã đăng được gõ thử bằng phím thật: bản Windows qua 338 ca trên Windows 11, bản macOS qua 20 ca trong TextEdit trên macOS 15 (máy Intel). Riêng trên Mac, phần gõ mới được kiểm tự động trên máy của GitHub, chưa có người dùng hằng ngày, và trên máy Apple Silicon mới có một lượt chạy chưa trọn vẹn; nếu gặp lỗi, xin [báo ở Issues](https://github.com/dhtoan/Dokey/issues). Chi tiết ở mục [Đã kiểm chứng đến đâu](#đã-kiểm-chứng-đến-đâu).
 
 <table>
 <tr>
@@ -309,6 +309,7 @@ Bảng này ghi đúng những gì đã chạy với mã 0.6.0. Các mục ghi "
 | Ứng dụng macOS: 109 bài test phần logic, liên kết bản Universal (x86_64 + arm64), đóng gói và ký ad-hoc `Dokey.app`, tạo `.dmg`, `Dokey --self-test` (bản arm64, và bản Intel qua Rosetta) | ✅ CI, macOS 15 (Apple Silicon) |
 | Bảng điều khiển macOS: dựng bằng AppKit và vẽ cả 5 trang ra ảnh, so bằng mắt với bản Swift | ✅ CI, macOS 15; bố cục và nội dung khớp |
 | Ứng dụng macOS, gõ thật: `apps/macos/tests/typing-ci.sh` chạy `Dokey.app`, gửi phím ở tầng HID vào TextEdit và đọc lại chữ; 20 ca (Telex, VNI, chữ hoa, Backspace, từ tiếng Anh, chế độ tiếng Anh), với ứng dụng build từ mã nguồn và với `Dokey.app` lấy từ tệp `Dokey-0.6.1.dmg` đã phát hành | ✅ Máy CI của GitHub: macOS 15 (máy Intel) |
+| Ứng dụng macOS, gõ thật trên máy Apple Silicon: một lượt với ứng dụng build từ mã nguồn qua 12/13 ca. Ca còn lại (chữ hoa) sai do bài test lúc đó chưa nhấn phím Shift thật: máy Intel sai y hệt, và qua 20/20 sau khi sửa bài test | ⚠️ Máy CI của GitHub, macOS 15 Apple Silicon. Chưa chạy lại được bài đã sửa vì GitHub đang thiếu máy arm64; bài này nằm trong `ci.yml` nên sẽ chạy ở các lần CI sau |
 | Tệp `Dokey-0.6.1.dmg` đã phát hành: khớp SHA-256, đúng mã định danh và số phiên bản mà bộ cập nhật của 0.5.4 đòi hỏi, chữ ký ad-hoc hợp lệ, bản Universal, `--self-test` | ✅ Máy CI của GitHub, cùng các máy trên |
 | Ứng dụng macOS: biểu tượng thanh menu, bảng điều khiển khi dùng bằng chuột, hộp thoại xin quyền Trợ năng, tự cập nhật từ 0.5.4 | ⚠️ Chưa có người kiểm trên máy Mac thật |
 | Bộ cài `Dokey-0.6.1-Windows-Setup.exe` đã phát hành: khớp SHA-256, số phiên bản nhúng 0.6.1 (bộ cập nhật của 0.5.4 đòi hỏi), cài đè im lặng lên bản đang chạy rồi tự mở lại | ✅ Máy phát triển, Windows 11 x64 |

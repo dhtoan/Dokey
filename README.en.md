@@ -32,7 +32,7 @@
 Since 0.6 all of Dokey is written in **Rust**: the typing engine, the Windows app and the macOS app share one workspace and one test suite.
 
 > [!NOTE]
-> **0.6.1 is the official release.** Dokey 0.6 is a full rewrite in Rust, and people on 0.5.4 are offered the update inside the app. Before the release, the published installers themselves were typed into with real key events: the Windows app passed 338 cases on Windows 11, and the macOS app passed 20 cases in TextEdit on macOS 15 (Intel). On the Mac, typing has so far been checked automatically on GitHub's machines, not by a person using it every day; if you hit a bug, please [open an issue](https://github.com/dhtoan/Dokey/issues). See [What has been verified](#what-has-been-verified).
+> **0.6.1 is the official release.** Dokey 0.6 is a full rewrite in Rust, and people on 0.5.4 are offered the update inside the app. Before the release, the published installers themselves were typed into with real key events: the Windows app passed 338 cases on Windows 11, and the macOS app passed 20 cases in TextEdit on macOS 15 (Intel). On the Mac, typing has so far been checked automatically on GitHub's machines, not by a person using it every day, and on Apple Silicon there has been only one incomplete run; if you hit a bug, please [open an issue](https://github.com/dhtoan/Dokey/issues). See [What has been verified](#what-has-been-verified).
 
 <table>
 <tr>
@@ -311,6 +311,7 @@ This table lists exactly what has run against the 0.6.0 code. The items marked "
 | macOS app: 109 tests of the logic, linking the Universal binary (x86_64 + arm64), packaging and ad-hoc signing `Dokey.app`, building the `.dmg`, `Dokey --self-test` (the arm64 build, and the Intel build under Rosetta) | ✅ CI, macOS 15 (Apple Silicon) |
 | macOS control panel: built with AppKit and all 5 pages rendered to images, compared by eye with the Swift version | ✅ CI, macOS 15; layout and content match |
 | macOS app, real typing: `apps/macos/tests/typing-ci.sh` runs `Dokey.app`, posts keys at the HID level into TextEdit and reads the text back; 20 cases (Telex, VNI, capitals, Backspace, English words, English mode), with the app built from source and with the `Dokey.app` inside the released `Dokey-0.6.1.dmg` | ✅ GitHub's CI machines: macOS 15 (Intel) |
+| macOS app, real typing on Apple Silicon: one run with the app built from source passed 12 of 13 cases. The other case (capitals) failed because the test did not press the Shift key itself yet: the Intel machine failed in the same way, and passed 20/20 once the test was fixed | ⚠️ GitHub's CI machine, macOS 15 Apple Silicon. The fixed test has not run there yet because GitHub is short of arm64 machines; it is part of `ci.yml`, so later CI runs will run it |
 | The released `Dokey-0.6.1.dmg`: SHA-256 matches, the bundle identifier and version are what the 0.5.4 updater requires, the ad-hoc signature verifies, Universal binary, `--self-test` | ✅ GitHub's CI machines, the same ones |
 | macOS app: the menu bar item, the control panel used with a mouse, the Accessibility permission dialog, the update from 0.5.4 | ⚠️ Not checked by a person on a real Mac yet |
 | The released `Dokey-0.6.1-Windows-Setup.exe`: SHA-256 matches, embedded version 0.6.1 (required by the 0.5.4 updater), silent install over the running app and relaunch | ✅ Development machine, Windows 11 x64 |
