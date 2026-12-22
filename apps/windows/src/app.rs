@@ -159,17 +159,22 @@ fn with_app<R>(action: impl FnOnce(&mut App) -> R) -> R {
 
 static TASKBAR_CREATED: AtomicU32 = AtomicU32::new(0);
 
-/// Copies `text` into a fixed UTF-16 buffer, cut to fit, always terminated.
-fn copy_wide(buffer: &mut [u16], text: &str) {
+/// `text` as a fixed UTF-16 buffer, cut to fit, always terminated.
+///
+/// Returns the array instead of filling one in place: the shell structs that
+/// take these buffers are packed on 32-bit Windows, where a reference to one
+/// of their fields is not allowed.
+fn wide_array<const N: usize>(text: &str) -> [u16; N] {
+    let mut buffer = [0u16; N];
     let mut length = 0;
-    for unit in text.encode_utf16().take(buffer.len() - 1) {
+    for unit in text.encode_utf16().take(N - 1) {
         buffer[length] = unit;
         length += 1;
     }
     if length > 0 && (0xD800..0xDC00).contains(&buffer[length - 1]) {
-        length -= 1; // half of a surrogate pair
+        buffer[length - 1] = 0; // half of a surrogate pair
     }
-    buffer[length] = 0;
+    buffer
 }
 
 // ---- icons ---------------------------------------------------------------------
@@ -331,7 +336,7 @@ fn tray_data(hwnd: HWND) -> NOTIFYICONDATAW {
     } else {
         format!("{} ({method})", tr("Dokey - Tiếng Việt", "Dokey - 베트남어"))
     };
-    copy_wide(&mut data.szTip, &tip);
+    data.szTip = wide_array(&tip);
     data
 }
 
@@ -383,8 +388,8 @@ fn now_seconds() -> u64 {
 fn show_balloon(hwnd: HWND, title: &str, text: &str, update: bool) {
     let mut data = tray_data(hwnd);
     data.uFlags |= NIF_INFO;
-    copy_wide(&mut data.szInfoTitle, title);
-    copy_wide(&mut data.szInfo, text);
+    data.szInfoTitle = wide_array(title);
+    data.szInfo = wide_array(text);
     data.dwInfoFlags = NIIF_INFO | NIIF_RESPECT_QUIET_TIME;
     with_app(|app| app.balloon_is_update = update);
     // SAFETY: `data` is a complete NOTIFYICONDATAW.
