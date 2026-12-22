@@ -1,6 +1,6 @@
 # Đặc tả bộ gõ Dokey Core
 
-Tài liệu này mô tả **hành vi** của engine gõ tiếng Việt Dokey Core. Đặc tả được viết từ quy tắc chính tả tiếng Việt và quy ước Telex/VNI phổ biến (là kiến thức công khai). Đặc tả không dựa trên mã nguồn của bất kỳ bộ gõ nào khác.
+Tài liệu này mô tả **hành vi** của engine gõ tiếng Việt Dokey Core (`crates/dokey-core`, viết bằng Rust từ bản 0.6). Đặc tả được viết từ quy tắc chính tả tiếng Việt và quy ước Telex/VNI phổ biến (là kiến thức công khai). Đặc tả không dựa trên mã nguồn của bất kỳ bộ gõ nào khác.
 
 ## 1. Mô hình hoạt động
 
@@ -39,7 +39,7 @@ Tài liệu này mô tả **hành vi** của engine gõ tiếng Việt Dokey Cor
 
 ## 3. Kiểm tra chính tả và khôi phục
 
-- Một âm tiết hợp lệ có dạng **phụ âm đầu + vần**. Danh sách phụ âm đầu và vần nằm ở `src/syllables.cpp`.
+- Một âm tiết hợp lệ có dạng **phụ âm đầu + vần**. Danh sách phụ âm đầu và vần nằm ở `crates/dokey-core/src/vietnamese.rs`; tổng cộng 3.964 âm tiết chưa kể dấu thanh.
 - Các ràng buộc chính tả được kiểm tra:
   - `k`, `gh`, `ngh` chỉ đứng trước e, ê, i, y;
   - `c`, `g`, `ng` không đứng trước e, ê, i;
@@ -63,9 +63,11 @@ Xét nhóm nguyên âm của âm tiết. Nhóm này không tính `u` trong `qu` 
 
 ## 5. Phím xoá (Backspace)
 
-- Nền tảng để phím Backspace đi qua.
+- Backspace luôn chỉ bỏ **ký tự cuối** của từ đang hiển thị. Các chữ còn lại không bao giờ bị viết lại.
 - Engine bỏ ký tự cuối khỏi từ đang hiển thị, rồi dựng lại `raw` từ phần còn lại theo cách gõ chuẩn của kiểu gõ đang dùng.
-- Nếu không dựng lại được, engine bắt đầu từ mới.
+- Nếu từ dựng lại trùng với phần còn lại, nền tảng để phím Backspace đi qua.
+- Nếu từ dựng lại chỉ khác phần còn lại ở **vị trí dấu thanh** (cùng số ký tự, bỏ dấu thanh đi thì giống nhau), engine trả về phép sửa để nền tảng thay chữ (`hoàn` ⌫ → hòa ở kiểu cũ). Xem mục 9.
+- Mọi trường hợp khác (không dựng lại được, hoặc dựng lại ra chữ khác): phím Backspace đi qua và engine bắt đầu từ mới. Ví dụ: `twwo` hiển thị "two"; bấm ⌫ còn "tw", engine không biến nó thành "tư".
 
 ## 6. Bảng mã đầu ra
 
@@ -75,13 +77,24 @@ Xét nhóm nguyên âm của âm tiết. Nhóm này không tính `u` trong `qu` 
 
 ## 7. Giao diện cho nền tảng (C API)
 
+Khai báo đầy đủ ở `include/dokey/dokey.h`; phần cài đặt ở `crates/dokey-capi`. Chương trình Rust dùng thẳng `dokey_core::Engine`.
+
 ```c
 dokey_engine* dokey_create(const dokey_options*);
+void dokey_set_options(dokey_engine*, const dokey_options*);
+void dokey_set_language(dokey_engine*, int language);          // tiếng Việt hoặc tiếng Hàn
 int  dokey_key(dokey_engine*, uint32_t ch, dokey_edit* out);   // 1 = handled
 void dokey_backspace(dokey_engine*);
+int  dokey_backspace_edit(dokey_engine*, dokey_edit* out);     // mục 5 và 9
+int  dokey_undo(dokey_engine*, dokey_edit* out);               // mục 9
+void dokey_set_macros(dokey_engine*, const char* utf8_lines);  // mục 9
 void dokey_reset(dokey_engine*);   // gọi khi click chuột, đổi ứng dụng, phím mũi tên…
 void dokey_destroy(dokey_engine*);
+const char* dokey_version(void);
 ```
+
+- `ch` là một code point Unicode. Ký tự ngoài BMP (emoji) đi qua nguyên vẹn; `dokey_edit.text` là UTF-16.
+- Mọi hàm nhận con trỏ engine `NULL` và khi đó không làm gì.
 
 ## 8. Lớp nền tảng macOS
 
@@ -100,7 +113,7 @@ void dokey_destroy(dokey_engine*);
 ## 9. Tính năng gõ bổ sung (0.4)
 
 - **Mở lại từ vừa gõ:** gõ xong một từ và đúng một dấu cách, bấm Backspace thì từ đó được mở lại để thêm hoặc sửa dấu (`xin` ␣ ⌫ `f` → xìn). Gõ hai dấu cách, click chuột, bấm phím mũi tên hay đổi ứng dụng thì không mở lại.
-- **Backspace đặt lại dấu thanh:** khi xoá một ký tự làm vị trí dấu thanh thay đổi, engine trả về phép sửa để nền tảng thay chữ, thay vì để Backspace đi qua (`hoàn` ⌫ → hòa ở kiểu cũ). API: `dokey_backspace_edit`.
+- **Backspace đặt lại dấu thanh:** khi xoá một ký tự làm vị trí dấu thanh thay đổi, engine trả về phép sửa để nền tảng thay chữ, thay vì để Backspace đi qua (`hoàn` ⌫ → hòa ở kiểu cũ). Phép sửa này chỉ đổi chỗ dấu thanh, không đổi chữ nào khác (mục 5). API: `dokey_backspace_edit`.
 - **ư + o → ươ:** "ư" đứng trước "o" và một phụ âm cuối (n, c, i, m, p, t) thì tự thành "ươ" (`uwon` → ươn, `dduwocj` → được).
 - **Địa danh Tây Nguyên:** phụ âm đầu `kr` và vần `ăk`, `uk` (Đắk Lắk, Krông Búk). Như c/ch/p/t, phụ âm cuối `k` chỉ đi với dấu sắc và nặng.
 - **Từ tiếng Anh có hai chữ cái liền nhau:** từ từ 4 phím trở lên, đã huỷ dấu thanh bằng phím lặp (`ss`, `rr`, `ff`) mà vẫn không phải tiếng Việt: nếu cặp phím lặp ở cuối từ hoặc đứng trước nguyên âm (hay `w`, `y`) thì khi kết thúc từ hiện lại đủ các phím đã gõ (`pass`, `message`, `different`, `password`). Nếu cặp phím lặp đứng trước phụ âm thì theo quy ước Telex, chỉ giữ một chữ (`tesst` → test, `marrketing` → marketing); muốn giữ hai chữ thì gõ ba lần (`offfline` → offline). Từ ngắn giữ quy ước Telex (`ass` → as).
@@ -116,3 +129,13 @@ void dokey_destroy(dokey_engine*);
 - Cửa sổ trình duyệt có tiêu đề Google Docs/Sheets/Slides (tiếng Anh hoặc tiếng Việt) dùng: bôi đen rồi gõ đè, mỗi sự kiện một ký tự, nghỉ 2 ms mỗi phím và 6 ms trước chữ mới (gấp đôi khi bật chế độ máy chậm).
 - Ứng dụng trong danh sách loại trừ luôn ở chế độ tiếng Anh. Bấm phím chuyển trong ứng dụng đó thì bỏ loại trừ.
 
+## 10. Lớp nền tảng Windows: thứ tự phím
+
+Ứng dụng `apps/windows/` bắt phím bằng `WH_KEYBOARD_LL` và gửi chữ bằng `SendInput` trên một luồng riêng. Phần quyết định thứ tự (`src/input.rs`) tuân theo các quy tắc sau.
+
+- **Một việc đang chờ** tính từ lúc hook xếp phép sửa vào hàng đợi đến lúc sự kiện cuối của nó (mang dấu `dwExtraInfo` riêng) quay lại hook.
+- **Trong lúc có việc đang chờ**, mọi phím người dùng bấm đều được xếp sau nó theo đúng thứ tự bấm: phím thường được phát lại, ký tự Unicode của chương trình khác (`VK_PACKET`) được phát lại dưới dạng Unicode, và Shift, Ctrl, Alt, Win được phát lại thành sự kiện nhấn/nhả riêng. Nhờ đó một phím tắt bấm ngay sau một từ vẫn là phím tắt, và phím xoá của Dokey không bị ghép với Ctrl vừa bấm.
+- **Phím bổ trợ đã nhả trước khi được phát lại:** nếu phím nhả đi thẳng tới hệ thống (lúc không còn việc chờ), lần nhấn tương ứng đang nằm trong hàng đợi bị huỷ theo số thứ tự của việc, không theo thời gian.
+- **Phím nhả** chỉ bị nuốt khi lần nhấn của nó bị nuốt và không có lần nhấn nào (kể cả phím lặp do giữ) đã đi qua; nếu không, hệ thống sẽ coi phím vẫn đang được giữ.
+- **Hết giờ:** nếu sự kiện cuối không quay lại trong 400 ms, hook thôi chờ để bàn phím không bị giữ lại.
+- **Chặn gợi ý tự hoàn thành:** trước các phím xoá, Dokey gõ một ký tự `·` rồi xoá thêm một lần. Khi cấu hình dùng phím Delete mà Shift đang được giữ, Dokey dùng `·` để không tạo ra Shift+Delete.

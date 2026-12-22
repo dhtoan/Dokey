@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Do Huy Toan (dhtoan). All rights reserved. See LICENSE.
+[workspace]
+resolver = "2"
+members = ["crates/dokey-core", "crates/dokey-capi", "crates/dokey-cli", "apps/macos", "apps/windows"]
+
+[workspace.package]
+version = "0.6.0"
+edition = "2021"
+rust-version = "1.85"
+authors = ["Do Huy Toan <dhtoan@users.noreply.github.com>"]
+license-file = "LICENSE"
+repository = "https://github.com/dhtoan/Dokey"
+publish = false
+
+[workspace.dependencies]
+dokey-core = { path = "crates/dokey-core" }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+# Every unsafe block says why it is sound.
+undocumented_unsafe_blocks = "deny"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

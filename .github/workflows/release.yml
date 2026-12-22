@@ -44,45 +44,42 @@ jobs:
         include:
           - name: macos-universal
             os: macos-15
-            cmake: -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+            targets: x86_64-apple-darwin aarch64-apple-darwin
             test: true
           - name: linux-x64
             os: ubuntu-22.04
-            cmake: ""
+            targets: x86_64-unknown-linux-gnu
             test: true
           - name: windows-x64
             os: windows-2022
-            cmake: -A x64
+            targets: x86_64-pc-windows-msvc
             test: true
           - name: windows-arm64
             os: windows-2022
-            cmake: -A ARM64
+            targets: aarch64-pc-windows-msvc
             test: false
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "10.13"
     steps:
       - uses: actions/checkout@v4
-      - name: Build
+      - name: Toolchain
+        shell: bash
+        run: rustup update stable --no-self-update && rustup default stable
+      - name: Version
         shell: bash
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake }}
-          cmake --build build --config Release
+          VERSION=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          if [ "${TAG#v}" != "$VERSION" ]; then
+            echo "::error::Tag $TAG does not match version $VERSION in Cargo.toml"
+            exit 1
+          fi
       - name: Test
         if: matrix.test
         shell: bash
-        run: ctest --test-dir build -C Release --output-on-failure
+        run: cargo test --locked -p dokey-core -p dokey-capi -p dokey-cli
       - name: Package
         shell: bash
-        run: |
-          VERSION="${TAG#v}"
-          NAME="dokey-core-${VERSION}-${{ matrix.name }}"
-          cmake --install build --config Release --prefix "pkg/$NAME"
-          mkdir -p dist
-          if [[ "${{ matrix.os }}" == windows-* ]]; then
-            (cd pkg && 7z a -tzip "../dist/$NAME.zip" "$NAME" > /dev/null)
-          else
-            tar -C pkg -czf "dist/$NAME.tar.gz" "$NAME"
-          fi
-          ls -la dist
-          if [[ "${{ matrix.name }}" == macos-universal ]]; then lipo -info "pkg/$NAME/bin/dokey"; fi
+        run: tools/package-core.sh "${{ matrix.name }}" ${{ matrix.targets }}
       - name: Upload
         shell: bash
         run: gh release upload "$TAG" dist/* --clobber
@@ -93,6 +90,10 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          rustup update stable --no-self-update && rustup default stable
+          rustup target add x86_64-apple-darwin aarch64-apple-darwin
       - name: Build Dokey.app and disk image
         run: VERSION="${TAG#v}" apps/macos/build.sh --dmg
       - name: Upload

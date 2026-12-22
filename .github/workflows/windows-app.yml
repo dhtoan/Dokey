@@ -7,9 +7,9 @@ name: Windows app
 on:
   push:
     branches: [ "main", "windows-app" ]
-    paths: [ "apps/windows/**", "src/**", "include/**", "CMakeLists.txt", ".github/workflows/windows-app.yml" ]
+    paths: [ "apps/windows/**", "crates/**", "Cargo.toml", "Cargo.lock", ".cargo/**", ".github/workflows/windows-app.yml" ]
   pull_request:
-    paths: [ "apps/windows/**", "src/**", "include/**", "CMakeLists.txt", ".github/workflows/windows-app.yml" ]
+    paths: [ "apps/windows/**", "crates/**", "Cargo.toml", "Cargo.lock", ".cargo/**", ".github/workflows/windows-app.yml" ]
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -25,16 +25,26 @@ jobs:
     env:
       TAG: ${{ inputs.tag }}
       GH_TOKEN: ${{ github.token }}
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
     steps:
       - uses: actions/checkout@v4
+
+      - name: Toolchain
+        shell: bash
+        run: |
+          rustup update stable --no-self-update && rustup default stable
+          rustup target add i686-pc-windows-msvc x86_64-pc-windows-msvc aarch64-pc-windows-msvc
+          rustc --version --verbose
 
       - name: Version
         shell: bash
         run: |
-          if [ -n "$TAG" ]; then
-            VERSION="${TAG#v}"
-          else
-            VERSION=$(sed -n 's/^project(DokeyCore VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          # The version lives in Cargo.toml; a release tag must agree with it.
+          VERSION=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          if [ -n "$TAG" ] && [ "${TAG#v}" != "$VERSION" ]; then
+            echo "::error::Tag $TAG does not match version $VERSION in Cargo.toml"
+            exit 1
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "NUMVERSION=${VERSION%%-*}" >> "$GITHUB_ENV"
@@ -44,22 +54,23 @@ jobs:
         shell: bash
         run: |
           set -e
-          for pair in Win32:x86 x64:x64 ARM64:arm64; do
-            platform="${pair%%:*}"; arch="${pair##*:}"
+          for pair in i686-pc-windows-msvc:x86 x86_64-pc-windows-msvc:x64 aarch64-pc-windows-msvc:arm64; do
+            target="${pair%%:*}"; arch="${pair##*:}"
             echo "::group::$arch"
-            cmake -S apps/windows -B "build/$arch" -A "$platform" -DDOKEY_APP_VERSION="$VERSION"
-            cmake --build "build/$arch" --config Release --parallel
+            cargo build --release --locked -p dokey-windows --target "$target"
             mkdir -p "dist/bin/$arch"
-            cp "build/$arch/Release/Dokey.exe" "dist/bin/$arch/"
+            cp "target/$target/release/Dokey.exe" "dist/bin/$arch/"
             echo "::endgroup::"
           done
           ls -la dist/bin/*
 
+      # The engine, the hook logic under a simulated keyboard, the updater and
+      # the control panel, as 64-bit and as 32-bit code.
       - name: Unit tests (x64, x86)
         shell: bash
         run: |
-          ctest --test-dir build/x64 -C Release -R "dokey_windows_(updater_)?tests" --output-on-failure
-          ctest --test-dir build/x86 -C Release -R "dokey_windows_(updater_)?tests" --output-on-failure
+          cargo test --locked -p dokey-core -p dokey-windows --target x86_64-pc-windows-msvc
+          cargo test --locked -p dokey-core -p dokey-windows --target i686-pc-windows-msvc
 
       - name: Check binaries
         shell: pwsh

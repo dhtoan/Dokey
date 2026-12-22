@@ -1,0 +1,4 @@
+# Dokey.exe and dokey.dll must run on a clean Windows: link the C runtime
+# statically instead of depending on the Visual C++ redistributable.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

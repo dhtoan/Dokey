@@ -28,5 +28,5 @@
 - **Is Dokey free?** Yes. Dokey is free for personal use, with no ads and no paid tier. Users can support it voluntarily so Dokey can be signed by Apple.
 - **Is Dokey safe? Does it record keystrokes?** Dokey runs entirely on your machine, makes no network connections and stores no keystrokes. It needs Accessibility permission on macOS because every key-capturing input method does.
 - **Does Dokey support Telex and VNI?** Yes: Telex and VNI, precomposed and combining Unicode, modern (hoà, khoẻ) or traditional (hòa, khỏe) tone placement.
-- **Does Dokey use Unikey or OpenKey code?** No. Dokey is written entirely from scratch around its own C++17 engine, Dokey Core, and contains no code from any other input method.
+- **Does Dokey use Unikey or OpenKey code?** No. Dokey is written entirely from scratch around its own Rust engine, Dokey Core, and contains no code from any other input method.
 - **How do I switch between Vietnamese and English?** On Mac press and release Control + Shift (⌃⇧); on Windows press Ctrl + Shift. Dokey also remembers the mode for each app.

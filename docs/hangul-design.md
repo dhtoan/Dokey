@@ -1,5 +1,7 @@
 # Thiết kế: Dokey Core nhiều ngôn ngữ, gói tiếng Hàn (두벌식)
 
+> **Ghi chú (0.6).** Tài liệu này được viết cho bản thử bằng C++ và giữ lại làm hồ sơ thiết kế. Từ bản 0.6, bộ ghép Hangul nằm ở `crates/dokey-core/src/hangul.rs`, bài kiểm thử ở `crates/dokey-core/tests/hangul.rs`, và cả ứng dụng macOS lẫn Windows đều gõ được tiếng Hàn. Tên tệp `.cpp`, `.hpp`, `.swift` bên dưới là của bản thử.
+
 Trạng thái: **bản thử**. Bộ ghép Hangul (`src/hangul.cpp`, `include/dokey/hangul.hpp`) đã có kèm bài kiểm thử (`tests/hangul_tests.cpp`). Bộ ghép đã được nối vào app macOS sau một khoá ẩn (xem mục 8), còn bản Windows thì chưa. Engine tiếng Việt (`engine.cpp`, `vietnamese.cpp`) chưa bị sửa dòng nào. Khi chưa đặt khoá, app macOS gõ tiếng Việt như cũ.
 
 ## 1. Vì sao làm tiếng Hàn

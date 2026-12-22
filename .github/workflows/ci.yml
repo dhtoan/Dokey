@@ -10,7 +10,21 @@ on:
 permissions:
   contents: read
 
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
 jobs:
+  lint:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: rustup update stable --no-self-update && rustup default stable && rustup component add rustfmt
+      - name: rustfmt
+        run: cargo fmt --all --check
+
   test:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
@@ -20,18 +34,49 @@ jobs:
         os: [ ubuntu-latest, macos-15, windows-2022 ]
     steps:
       - uses: actions/checkout@v4
-      - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-      - name: Build
-        run: cmake --build build --config Release
+      - name: Toolchain
+        run: rustup update stable --no-self-update && rustup default stable && rustup component add clippy
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: ci-${{ matrix.os }}-${{ hashFiles('Cargo.lock') }}
+      - name: Clippy (warnings are errors)
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Test
-        run: ctest --test-dir build -C Release --output-on-failure
+        run: cargo test --workspace --locked
+      - name: Command-line tool
+        shell: bash
+        run: |
+          typed="$(cargo run --quiet --locked -p dokey-cli -- "Vieetj Nam dduowngf")"
+          echo "$typed"
+          [ "$typed" = "Việt Nam đường" ]
+
+  msrv:
+    name: Rust 1.85 (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-15, windows-2022 ]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: rustup toolchain install 1.85 --profile minimal --no-self-update
+      - name: Check with the oldest supported compiler
+        run: cargo +1.85 check --workspace --all-targets --locked
 
   macos-app:
     name: macOS app (Universal)
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          rustup update stable --no-self-update && rustup default stable
+          rustup target add x86_64-apple-darwin aarch64-apple-darwin
       - name: Build Dokey.app and disk image
         run: apps/macos/build.sh --dmg
       - name: Check bundle
@@ -41,3 +86,5 @@ jobs:
           plutil -lint "$APP/Contents/Info.plist"
           codesign --verify --deep --strict --verbose=2 "$APP"
           hdiutil verify apps/macos/build/Dokey-*.dmg
+      - name: Self-test
+        run: apps/macos/build/Dokey.app/Contents/MacOS/Dokey --self-test

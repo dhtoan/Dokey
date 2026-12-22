@@ -1,8 +1,67 @@
 # Dokey: đã kiểm thử đến đâu
 
-Trang này ghi lại trung thực những gì đã và chưa được kiểm thử, kể cả các lỗi đã gặp và cách sửa. Bảng của bản Windows nằm trong [README](../README.md#-windows).
+Trang này ghi lại trung thực những gì đã và chưa được kiểm thử, kể cả các lỗi đã gặp và cách sửa.
 
-## macOS
+## Bản 0.6 (viết lại bằng Rust)
+
+### Cách chạy
+
+```bash
+cargo test -p dokey-core -p dokey-capi -p dokey-cli   # lõi gõ, API C, công cụ dòng lệnh
+cargo test -p dokey-windows                            # ứng dụng Windows, gồm bộ mô phỏng bàn phím
+cargo test -p dokey-macos                              # phần logic của ứng dụng macOS
+apps/windows/tests/e2e.ps1 -Exe <Dokey.exe>            # gõ thật bằng SendInput (CI, hoặc máy không chạy Dokey khác)
+```
+
+### Các lớp kiểm thử
+
+| Lớp | Ở đâu | Kiểm tra gì |
+|---|---|---|
+| Hồi quy | `crates/dokey-core/tests/engine.rs` | Ca viết tay (137), sửa chữ và Backspace (42), 1.171 từ tiếng Anh/lập trình phải giữ nguyên và 30 câu tiếng Việt gõ Telex (`tests/data`). 1.097 từ giữ nguyên; 74 từ là âm tiết tiếng Việt, liệt kê trong `english_known.txt` |
+| Khứ hồi | `tests/engine.rs`, `tests/properties.rs` | Sinh toàn bộ 3.964 âm tiết với mọi thanh hợp lệ, gõ bằng Telex (19.281 phép kiểm) và VNI (19.506), kiểu dấu cũ (38.562), chữ hoa (77.124), phím dấu gõ trước phụ âm cuối (19.584) |
+| Bộ chuẩn 0.5.4 | `tests/golden.rs`, `tests/data/golden_0.5.4.txt` | 4.000 chuỗi phím với đủ tổ hợp tuỳ chọn (kiểu gõ, bảng mã, kiểu dấu, chính tả, Quick Telex, tiếng Hàn, gõ tắt). Mỗi dòng lưu mã băm của toàn bộ câu trả lời từng phím do lõi C++ 0.5.4 đưa ra; lõi Rust phải cho đúng mã băm đó. Các chuỗi rơi vào lỗi Backspace (mục dưới) không nằm trong bộ chuẩn |
+| Fuzz đối chiếu | Chạy một lần khi viết lại, không nằm trong repo | Lõi C++ 0.5.4 (biên dịch bằng clang++) và lõi Rust nhận cùng 5,5 triệu chuỗi phím ngẫu nhiên gồm phím thường, Backspace, hoàn tác, đặt lại. 7.574 chuỗi cho kết quả khác; tất cả cùng một dạng: lõi C++ trả về phép sửa cho Backspace làm đổi chữ, lõi Rust để phím đi qua. Không có khác biệt nào khác. Bộ sinh chỉ dùng ký tự trong BMP |
+| Bất biến | `tests/properties.rs` | 20.000 phiên gõ ngẫu nhiên: áp dụng từng phép sửa lên một "màn hình" giả, chữ trên màn hình phải luôn trùng với chữ lõi đang nhớ. Backspace chỉ bỏ ký tự cuối. Chữ viết khác và emoji đi qua nguyên vẹn. Chuỗi dài không làm lõi sai |
+| Tiếng Hàn | `tests/hangul.rs` | Ghép âm tiết 2-beolsik (33.117 phép kiểm), 20.000 phép kiểm bất biến, từ dài |
+| API C | `crates/dokey-capi` | Gọi qua con trỏ như một chương trình C: con trỏ `NULL`, UTF-16, gõ tắt, phiên bản |
+| Mô phỏng bàn phím Windows | `apps/windows/src/input_tests.rs` | Xem mục dưới |
+| Bảng điều khiển Windows | `apps/windows/src/panel.rs` | Dựng cửa sổ ẩn, xử lý thông điệp, tách chữ. `Dokey.exe --render-panel` vẽ 10 trang ra ảnh để so với bản trước |
+| Tự cập nhật Windows | `apps/windows/src/release.rs`, `updater.rs` | Đọc JSON bản phát hành (kể cả dữ liệu ngẫu nhiên và dữ liệu hỏng), so phiên bản, SHA-256, đọc phiên bản trong tệp `.exe` |
+| Gõ thật | `apps/windows/tests/e2e.ps1` | `SendInput` vào Notepad, ô nhập thường, ô có gợi ý, ô soạn thảo kiểu Gmail, thanh địa chỉ thật của Chrome và Edge; gõ thường và gõ hết tốc độ |
+
+### Bộ mô phỏng bàn phím Windows
+
+Logic của hook (`src/input.rs`) không gọi Win32 mà đi qua một trait, nên bài test thay Windows bằng một mô hình:
+
+- **Bàn phím ảo** theo bố cục US: phím nhấn, phím nhả, phím lặp do giữ, Shift trái/phải, Ctrl, Alt, Win, CapsLock.
+- **Ô nhập** có con trỏ, vùng bôi đen và gợi ý tự hoàn thành (như thanh địa chỉ), ghi lại cả các lệnh nhận được (Ctrl+S, Shift+Enter, Ctrl+Backspace…).
+- **Luồng gửi** thực hiện từng lần `SendInput` một, có thể bị làm chậm 0, vài hoặc rất nhiều bước so với người gõ.
+- **Người gõ** sinh ngẫu nhiên: gõ chồng phím (phím sau nhấn khi phím trước chưa nhả), tổ hợp phím tắt, giữ phím, click chuột, ký tự do chương trình khác gửi tới.
+
+Ba bài chạy số lượng lớn:
+
+| Bài | Yêu cầu | Quy mô |
+|---|---|---|
+| `a_slow_sender_changes_nothing` | Với cùng một chuỗi phím, kết quả khi luồng gửi bị làm chậm phải trùng kết quả khi gửi tức thời: cùng chữ, cùng lệnh | 6.000 kịch bản × 3 mức chậm |
+| `the_pipeline_matches_the_engine` | Chữ trong ô nhập phải trùng với chữ lõi gõ tính ra cho cùng chuỗi phím | 3.000 hạt giống × 2 |
+| `random_key_events_never_break_the_hook` | Chuỗi sự kiện bất kỳ (kể cả vô lý) không làm hook kẹt, không để phím bị giữ | 3.000 hạt giống |
+
+**Kiểm tra ngược:** tắt cơ chế xếp hàng phím bổ trợ (tức là quay về cách làm của 0.5.4) thì 6 bài mô phỏng báo lỗi, ví dụ Ctrl+V thành chữ "v". Điều này cho thấy bộ mô phỏng bắt được đúng loại lỗi nó sinh ra để bắt.
+
+Các lỗi bộ mô phỏng tìm ra được liệt kê ở [README](../README.md#lỗi-tìm-thấy-và-đã-sửa). Bộ mô phỏng là một mô hình, không phải Windows: nó không thay được bài gõ thật trên CI và việc gõ tay hằng ngày.
+
+### Kết quả với mã 0.6.0
+
+Bảng trạng thái nằm ở [README](../README.md#đã-kiểm-chứng-đến-đâu). Tóm tắt: lõi gõ và ứng dụng Windows đã qua toàn bộ test trên một máy Windows 11 x64; các bản build MSVC, bài gõ thật, bộ cài và bản build macOS chạy trên GitHub Actions và chưa chạy với mã 0.6.0.
+
+### Hạn chế đã biết
+
+- Bấm CapsLock đúng lúc Dokey đang sửa chữ (trong vài mili giây) chưa được xếp hàng như Shift/Ctrl/Alt; các bài ngẫu nhiên có luồng gửi chậm không sinh trường hợp này.
+- Không gõ được vào cửa sổ chạy quyền Administrator khi Dokey chạy quyền thường (Windows chặn, UIPI).
+
+## macOS (các bản 0.3 – 0.5, viết bằng Swift)
+
+Bảng dưới đây là kết quả gõ thật của các bản trước 0.6. Cách gửi phím không đổi trong bản Rust, nhưng các mục này chưa được chạy lại với mã 0.6.0.
 
 | Hạng mục | Trạng thái |
 |---|---|
@@ -26,9 +85,9 @@ Trang này ghi lại trung thực những gì đã và chưa được kiểm th�
 
 Hạn chế đã biết: trong ứng dụng Electron có cửa sổ dòng lệnh (terminal của VS Code), Shift+← không bôi đen chữ, nên có thể gõ sai dấu ở đó. Với bảng mã Unicode tổ hợp, Dokey vẫn dùng Backspace.
 | Bảng điều khiển 0.3.3 / 0.3.4 | ✅ Vẽ ra ảnh bằng `Dokey --render-marketing` (ảnh trong `docs/images/`); chưa thử trên macOS 10.13–10.15 |
-| 0.4: mở lại từ, Backspace đặt lại dấu, ư+o → ươ, Đắk Lắk, gõ tắt, Quick Telex, hoàn tác (lõi) | ✅ Bài kiểm thử tự động `editing()` và API C trong `tests/engine_tests.cpp` |
-| 0.4: bộ hồi quy 1.171 từ tiếng Anh/lập trình + 30 câu tiếng Việt | ✅ `corpus()`; 1.097 từ giữ nguyên, 74 từ là âm tiết tiếng Việt (liệt kê trong `tests/data/english_known.txt`) |
-| Phím dấu gõ đôi giữa từ theo quy ước Telex (`tesst` → test, `marrketing` → marketing), đồng thời giữ chữ đôi tiếng Anh trước nguyên âm và ở cuối từ (`message`, `pass`) | ✅ `editing()` và `corpus()`; quét 12.518 từ có `ss/ff/rr` trong từ điển macOS: chữ đôi trước phụ âm (`offline`, `passport`) cần gõ ba lần (`offfline`) |
+| 0.4: mở lại từ, Backspace đặt lại dấu, ư+o → ươ, Đắk Lắk, gõ tắt, Quick Telex, hoàn tác (lõi) | ✅ Bài kiểm thử tự động `editing_features` trong `crates/dokey-core/tests/engine.rs` và các bài của `crates/dokey-capi` |
+| 0.4: bộ hồi quy 1.171 từ tiếng Anh/lập trình + 30 câu tiếng Việt | ✅ `corpus`; 1.097 từ giữ nguyên, 74 từ là âm tiết tiếng Việt (liệt kê trong `crates/dokey-core/tests/data/english_known.txt`) |
+| Phím dấu gõ đôi giữa từ theo quy ước Telex (`tesst` → test, `marrketing` → marketing), đồng thời giữ chữ đôi tiếng Anh trước nguyên âm và ở cuối từ (`message`, `pass`) | ✅ `editing_features` và `corpus`; quét 12.518 từ có `ss/ff/rr` trong từ điển macOS: chữ đôi trước phụ âm (`offline`, `passport`) cần gõ ba lần (`offfline`) |
 | Tự cập nhật (0.5.1): bản thử 0.4.9 chạy `--check-updates`, đọc bản v0.5.0 thật trên GitHub, hiện ghi chú phát hành, tải `.dmg`, kiểm tra SHA-256 và chữ ký, thay ứng dụng rồi tự mở lại | ✅ Máy Intel, macOS 14. Thông báo nền (UNUserNotificationCenter) chưa thử bằng tay |
 | 0.4 trên macOS: Backspace và Esc qua event tap, Spotlight, Google Docs, kiểm tra cập nhật | ❌ Chưa gõ thử thật (cần cài bản mới và cấp lại quyền Trợ năng) |
 

@@ -1,108 +1,120 @@
 <div align="center">
 
-<img src="docs/images/banner.png" alt="Dokey: bộ gõ tiếng Việt thế hệ mới" width="100%">
+<img src="docs/images/banner.png" alt="Dokey: bộ gõ tiếng Việt cho macOS và Windows" width="100%">
 
 <br>
 
 [![CI](https://github.com/dhtoan/Dokey/actions/workflows/ci.yml/badge.svg)](https://github.com/dhtoan/Dokey/actions/workflows/ci.yml)
-[![Download](https://img.shields.io/badge/download-latest%20release-A855F7)](https://github.com/dhtoan/Dokey/releases/latest)
-![macOS](https://img.shields.io/badge/macOS-10.13%2B-111111)
+[![Bản phát hành](https://img.shields.io/github/v/release/dhtoan/Dokey?label=b%E1%BA%A3n%20ph%C3%A1t%20h%C3%A0nh&color=A855F7)](https://github.com/dhtoan/Dokey/releases/latest)
+![macOS](https://img.shields.io/badge/macOS-10.13%2B-111111?logo=apple&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-20%2C635%20passing-2EA44F)
+![Rust](https://img.shields.io/badge/Rust-1.85%2B-000000?logo=rust&logoColor=white)
+![Lõi gõ](https://img.shields.io/badge/l%C3%B5i%20g%C3%B5-0%20th%C6%B0%20vi%E1%BB%87n%20ngo%C3%A0i%20%C2%B7%20kh%C3%B4ng%20unsafe-2EA44F)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23888629.svg)](https://doi.org/10.5281/zenodo.23888629)
-![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white)
-![Swift](https://img.shields.io/badge/Swift-AppKit-F05138?logo=swift&logoColor=white)
-[![License](https://img.shields.io/badge/license-proprietary-B91C1C)](LICENSE)
-[![Ủng hộ Dokey](https://img.shields.io/badge/%E2%98%95_%E1%BB%A6ng_h%E1%BB%99-Dokey-F59E0B)](#-đồng-hành-cùng-dokey)
+[![Giấy phép](https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-%C4%91%E1%BB%99c%20quy%E1%BB%81n-B91C1C)](LICENSE)
 
-# Dokey: bộ gõ tiếng Việt cho Mac và Windows
+# Dokey
 
-### Gõ đúng ngay lần đầu. Không nhảy chữ, không mất chữ, ở mọi ứng dụng.
+### Bộ gõ tiếng Việt cho macOS và Windows. Gõ đúng ngay lần đầu, ở mọi ứng dụng.
 
 [![Tiếng Việt](https://img.shields.io/badge/Ng%C3%B4n_ng%E1%BB%AF-Ti%E1%BA%BFng_Vi%E1%BB%87t-DA251D)](README.md)
 [![English](https://img.shields.io/badge/Language-English-1F6FEB)](README.en.md)
 [![한국어](https://img.shields.io/badge/%EC%96%B8%EC%96%B4-%ED%95%9C%EA%B5%AD%EC%96%B4-0F766E)](README.ko.md)
 
-[**⬇️ Tải cho macOS**](#-macos) &nbsp;·&nbsp; [**⬇️ Tải cho Windows**](#-windows) &nbsp;·&nbsp; [Tính năng](#-tính-năng) &nbsp;·&nbsp; [Nhà phát triển](#-dành-cho-nhà-phát-triển) &nbsp;·&nbsp; [Lộ trình](#-lộ-trình)
+[**Tải về**](#tải-về) &nbsp;·&nbsp; [Tính năng](#tính-năng) &nbsp;·&nbsp; [Có gì mới ở 0.6](#dokey-06-viết-lại-bằng-rust) &nbsp;·&nbsp; [Kiểm thử](#chất-lượng-và-kiểm-thử) &nbsp;·&nbsp; [Nhà phát triển](#dành-cho-nhà-phát-triển) &nbsp;·&nbsp; [Ủng hộ](#đồng-hành-cùng-dokey)
 
 </div>
 
 ---
 
-**Dokey** là bộ gõ tiếng Việt miễn phí cho **macOS** (Intel và Apple Silicon) và **Windows 10/11**, hỗ trợ **Telex** và **VNI**, viết lại hoàn toàn từ đầu. Mỗi phím bấm, Dokey dựng lại cả từ và kiểm tra với từ điển 3.759 âm tiết, nên chữ trên màn hình luôn khớp với những gì bạn gõ. Dokey không nhảy chữ, không mất chữ, kể cả trong Chrome, Edge, Claude hay các ứng dụng Electron.
+**Dokey** là bộ gõ tiếng Việt miễn phí cho **macOS** (Intel và Apple Silicon) và **Windows 10/11**, hỗ trợ **Telex** và **VNI**, có thêm gõ tiếng Hàn 2-beolsik (thử nghiệm). Sau mỗi phím, Dokey dựng lại cả từ từ chuỗi phím đã gõ và đối chiếu với 3.964 âm tiết tiếng Việt, nên chữ trên màn hình luôn khớp với những gì bạn gõ, kể cả trong Chrome, Edge, Claude và các ứng dụng Electron.
+
+Từ bản 0.6, toàn bộ Dokey được viết bằng **Rust**: lõi gõ, ứng dụng Windows và ứng dụng macOS dùng chung một workspace, một bộ kiểm thử.
+
+> [!NOTE]
+> **Trạng thái bản 0.6.0.** Bản ổn định đang phát hành là **0.5.4**. Bản 0.6.0 (viết lại bằng Rust) đã qua toàn bộ kiểm thử lõi và kiểm thử ứng dụng Windows trên máy phát triển. Bản build MSVC cho Windows và bản build macOS chạy trên GitHub Actions, và chưa chạy lần nào với mã 0.6.0. Chi tiết ở mục [Đã kiểm chứng đến đâu](#đã-kiểm-chứng-đến-đâu).
 
 <div align="center">
 <img src="docs/images/dashboard.png" alt="Bảng điều khiển Dokey trên macOS" width="88%">
 </div>
 
-## 💡 Vì sao có Dokey?
+## Tải về
 
-Gõ tiếng Việt trên máy tính vẫn hay gặp những lỗi rất khó chịu: chữ nhảy lung tung trong Chrome, mất chữ trong ô chat của các ứng dụng Electron, từ tiếng Anh bị thêm dấu, và chữ trên màn hình lệch với những gì bộ gõ nghĩ. Dokey được viết lại từ con số 0 để giải quyết tận gốc các lỗi đó:
+| Nền tảng | Yêu cầu | Cài đặt |
+|---|---|---|
+| **macOS** | Intel từ macOS 10.13, Apple Silicon từ macOS 11 | [Lệnh cài một dòng](#macos) hoặc `Dokey-<phiên bản>.dmg` |
+| **Windows** | Windows 10/11, x86, x64 hoặc ARM64 | `Dokey-<phiên bản>-Windows-Setup.exe` |
+
+Tất cả nằm ở trang [Releases](https://github.com/dhtoan/Dokey/releases/latest). Mỗi bản phát hành có tệp `SHA256SUMS.txt` để bạn đối chiếu tệp tải về.
+
+## Vì sao có Dokey
+
+Gõ tiếng Việt trên máy tính vẫn hay gặp vài lỗi khó chịu: chữ nhảy trong Chrome, mất chữ trong ô chat của ứng dụng Electron, từ tiếng Anh bị thêm dấu, chữ trên màn hình lệch với những gì bộ gõ đang nhớ. Dokey được viết từ đầu để xử lý các lỗi đó ở gốc.
 
 | Vấn đề thường gặp | Cách Dokey giải quyết |
 |---|---|
-| Nhảy chữ, lặp chữ khi gõ nhanh | Phím sửa chữ được chèn ngay tại vị trí bắt phím, luôn đi trước phím gõ tiếp theo |
+| Nhảy chữ, lặp chữ khi gõ nhanh | Phím sửa chữ được chèn ngay tại nơi bắt phím. Phím bạn gõ tiếp, kể cả Shift, Ctrl và Alt, được xếp sau chữ của Dokey theo đúng thứ tự |
 | Mất chữ trong Claude, Notion, thanh địa chỉ | Bôi đen chữ cũ rồi gõ đè cả cụm; không dùng mã phím đang bị giữ |
-| Chữ trên màn hình lệch với bộ gõ | Mỗi phím, cả từ được dựng lại từ chuỗi phím đã gõ bằng một hàm thuần |
-| Từ tiếng Anh bị thêm dấu (`windows` → wíndows) | Kiểm tra với từ điển 3.759 âm tiết; không hợp lệ thì giữ nguyên phím đã gõ |
-| Cài đặt bị macOS cảnh báo | Script cài đặt một dòng, không cảnh báo |
+| Chữ trên màn hình lệch với bộ gõ | Sau mỗi phím, cả từ được dựng lại từ chuỗi phím đã gõ bằng một hàm thuần |
+| Từ tiếng Anh bị thêm dấu (`windows` → wíndows) | Đối chiếu với 3.964 âm tiết; không phải tiếng Việt thì giữ nguyên phím đã gõ |
+| Bấm Backspace làm đổi cả những chữ không xoá | Backspace chỉ bỏ ký tự cuối; Dokey chỉ can thiệp khi dấu thanh phải đổi chỗ (`hoàn` ⌫ → hòa) |
 
-## ✨ Tính năng
+## Tính năng
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-**⚡ Không nhảy chữ, không mất chữ**<br>
-Chỉ gửi phím khi thật sự phải sửa chữ. Trong trình duyệt và ứng dụng Electron, Dokey bôi đen chữ cũ rồi gõ đè cả cụm, nên gõ nhanh cũng không mất chữ.
+**Không nhảy chữ, không mất chữ**<br>
+Dokey chỉ gửi phím khi thật sự phải sửa chữ. Trong trình duyệt và ứng dụng Electron, chữ cũ được bôi đen rồi gõ đè cả cụm.
 
 </td>
 <td width="50%" valign="top">
 
-**📖 Hiểu chính tả tiếng Việt**<br>
-Dấu chỉ được thêm khi kết quả là tiếng Việt hợp lệ. Các từ tiếng Anh như `windows`, `chrome`, `github` được giữ nguyên.
+**Hiểu chính tả tiếng Việt**<br>
+Dấu chỉ được thêm khi kết quả là tiếng Việt hợp lệ. Các từ như `windows`, `chrome`, `github` được giữ nguyên.
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-**✍️ Gõ dấu tự do**<br>
+**Gõ dấu tự do**<br>
 `tieengs`, `tienges`, `tiengse` đều ra **tiếng**; `dduocwj` và `dduowcj` đều ra **được**. Gõ lặp phím dấu để huỷ (`aaa` → aa).
 
 </td>
 <td valign="top">
 
-**🎯 Đặt dấu chuẩn**<br>
-Kiểu mới (hoà, khoẻ, thuý) hoặc kiểu cũ (hòa, khỏe, thúy). Hỗ trợ Telex, VNI, Unicode dựng sẵn và Unicode tổ hợp.
+**Đặt dấu chuẩn**<br>
+Kiểu mới (hoà, khoẻ, thuý) hoặc kiểu cũ (hòa, khỏe, thúy). Telex, VNI, Unicode dựng sẵn và Unicode tổ hợp.
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-**🧠 Nhớ theo từng ứng dụng**<br>
-Mỗi ứng dụng giữ chế độ Anh/Việt riêng, có danh sách ứng dụng loại trừ. Chuyển nhanh bằng ⌃⇧ trên Mac, Ctrl+Shift trên Windows.
+**Nhớ theo từng ứng dụng**<br>
+Mỗi ứng dụng giữ chế độ Anh/Việt riêng, có danh sách ứng dụng loại trừ. Chuyển nhanh bằng ⌃⇧ trên Mac, Ctrl+Shift hoặc Alt+Z trên Windows.
 
 </td>
 <td valign="top">
 
-**🪶 Nhẹ và riêng tư**<br>
-Lõi C++17 không phụ thuộc thư viện ngoài. Không gửi dữ liệu đi đâu, không ghi lại phím gõ.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-**⚡ Gõ nhanh**<br>
+**Gõ nhanh**<br>
 Gõ tắt (`vn` → Việt Nam), Quick Telex (`cc` → ch, `nn` → ng), hoàn tác bằng Esc (`tiếng` → tieesng).
 
 </td>
+</tr>
+<tr>
 <td valign="top">
 
-**↩️ Sửa lại dễ dàng**<br>
-Gõ xong từ và dấu cách, bấm Backspace để quay lại sửa dấu. Xoá phụ âm cuối thì dấu thanh tự về đúng chỗ.
+**Sửa lại dễ dàng**<br>
+Gõ xong từ và một dấu cách, bấm Backspace để quay lại sửa dấu. Xoá phụ âm cuối thì dấu thanh tự về đúng chỗ.
+
+</td>
+<td valign="top">
+
+**Nhẹ và riêng tư**<br>
+Lõi gõ không dùng thư viện ngoài. Dokey không ghi lại phím gõ và không gửi dữ liệu đi đâu.
 
 </td>
 </tr>
@@ -112,8 +124,9 @@ Gõ xong từ và dấu cách, bấm Backspace để quay lại sửa dấu. Xo�
 |---|---|
 | **Telex** | `dduowngf` → đường · `nguoiwf` → người · `Haxy` → Hãy · `quyeets` → quyết · `DDawks Lawks` → Đắk Lắk |
 | **VNI** | `d9u7o7ng2` → đường · `Vie65t` → Việt |
+| **Tiếng Hàn** (2-beolsik, thử nghiệm) | `gksrnr` → 한국 · `dkssudgktpdy` → 안녕하세요 |
 
-## 🍎 macOS
+## macOS
 
 <table>
 <tr>
@@ -122,7 +135,7 @@ Gõ xong từ và dấu cách, bấm Backspace để quay lại sửa dấu. Xo�
 </tr>
 </table>
 
-**Cài đặt.** Mở Terminal và chạy lệnh sau. Script tải bản mới nhất, cài vào Applications và không bị macOS cảnh báo:
+**Cài đặt.** Mở Terminal và chạy lệnh sau. Script tải bản mới nhất và cài vào Applications mà không bị macOS cảnh báo:
 
 ```bash
 gh release download -R dhtoan/Dokey --pattern install-macos.sh --dir /tmp --clobber && bash /tmp/install-macos.sh
@@ -130,18 +143,17 @@ gh release download -R dhtoan/Dokey --pattern install-macos.sh --dir /tmp --clob
 
 Sau đó bật Dokey trong **System Settings › Privacy & Security › Accessibility**. Bạn cũng có thể tải `Dokey-<phiên bản>.dmg` ở trang [Releases](https://github.com/dhtoan/Dokey/releases/latest).
 
-- Một tệp Universal: Intel từ macOS 10.13, Apple Silicon từ macOS 11.
-- **Gõ tiếng Hàn (2-beolsik, beta):** chọn ở thanh menu › Ngôn ngữ gõ › 한국어. Giao diện tự chuyển sang tiếng Hàn trên máy dùng tiếng Hàn. Xem [README.ko.md](README.ko.md).
-- Biểu tượng **V/E** trên thanh menu. Bấm vào Dokey.app để mở bảng điều khiển, có ô **Gõ thử** ngay bên trong.
+- Một tệp Universal cho cả Intel và Apple Silicon.
+- Biểu tượng **V/E** trên thanh menu. Mở Dokey.app để vào bảng điều khiển, có ô **Gõ thử** ngay bên trong.
 - Tự nhận biết trình duyệt, ứng dụng Electron/IDE và ứng dụng thường để chọn cách gửi phím phù hợp. Có chế độ **Tương thích máy chậm**.
-- Build bằng Command Line Tools, không cần Xcode: `apps/macos/build.sh --dmg`.
+- **Gõ tiếng Hàn (2-beolsik, thử nghiệm):** chọn ở thanh menu › Ngôn ngữ gõ › 한국어. Xem [README.ko.md](README.ko.md).
 
 <details>
 <summary><b>Cập nhật và gỡ cài đặt</b></summary>
 
-**Cập nhật:** từ bản 0.5.1, Dokey tự kiểm tra bản mới (khi mở và vài giờ một lần) và gửi thông báo. Bấm **Cập nhật ngay** (trong thông báo, thanh menu hoặc bảng điều khiển): Dokey tự tải bản mới, kiểm tra mã SHA-256 và chữ ký, thay bản cũ rồi mở lại, không cần tải hay cài đè bằng tay. Tắt ở trang Ứng dụng › **Tự kiểm tra bản mới**. Bản cũ hơn: chạy lại lệnh cài đặt ở trên. Sau khi cập nhật, hãy cấp lại quyền Trợ năng (xoá Dokey khỏi danh sách và thêm lại), vì mỗi bản phát hành có chữ ký riêng nên macOS coi là ứng dụng mới.
+**Cập nhật.** Dokey tự kiểm tra bản mới khi mở và vài giờ một lần. Bấm **Cập nhật ngay** trong thông báo, thanh menu hoặc bảng điều khiển: Dokey tải bản mới, kiểm tra mã SHA-256 và chữ ký, thay bản cũ rồi mở lại. Tắt ở trang Ứng dụng › **Tự kiểm tra bản mới**. Sau khi cập nhật, hãy cấp lại quyền Trợ năng (xoá Dokey khỏi danh sách rồi thêm lại), vì mỗi bản phát hành có chữ ký riêng nên macOS coi là ứng dụng mới.
 
-**Gỡ cài đặt:**
+**Gỡ cài đặt.**
 
 ```bash
 osascript -e 'tell application id "com.dhtoan.dokey.mac" to quit'
@@ -154,50 +166,214 @@ Sau đó xoá Dokey khỏi **System Settings › Privacy & Security › Accessib
 
 </details>
 
-Chi tiết: [apps/macos/README.md](apps/macos/README.md) · Đã kiểm thử những gì: [docs/TESTING.md](docs/TESTING.md).
+Chi tiết: [apps/macos/README.md](apps/macos/README.md).
 
-## 🪟 Windows
+## Windows
 
 <div align="center">
 <img src="apps/windows/docs/panel.jpg" alt="Bảng điều khiển Dokey trên Windows" width="80%">
 </div>
 
-Cùng một giao diện trên Windows 10/11, vẽ bằng GDI+. Tải bộ cài `Dokey-<phiên bản>-Windows-Setup.exe` ở trang [Releases](https://github.com/dhtoan/Dokey/releases/latest).
+**Cài đặt.** Tải `Dokey-<phiên bản>-Windows-Setup.exe` ở trang [Releases](https://github.com/dhtoan/Dokey/releases/latest) rồi chạy. Một bộ cài dùng cho cả x86, x64 và ARM64, không cần quyền quản trị và không cần Visual C++ Redistributable. Bộ cài chưa ký số nên SmartScreen có thể cảnh báo: chọn **More info → Run anyway**.
 
-**Cập nhật:** từ bản 0.5.2, Dokey tự kiểm tra bản mới và hiện thông báo của Windows. Bấm vào thông báo (hoặc menu khay › **Cập nhật lên Dokey X**) rồi chọn **Cập nhật ngay**: Dokey tự tải bộ cài, kiểm tra mã SHA-256 và phiên bản, cài đè đúng chỗ cũ rồi tự mở lại. Tắt ở trang Ứng dụng › **Tự kiểm tra bản mới**.
+- Biểu tượng **V/E** ở khay hệ thống. Chuyển Anh/Việt bằng Ctrl+Shift, Alt+Z hoặc bấm vào biểu tượng.
+- Bảng điều khiển cùng giao diện với bản macOS, vẽ bằng GDI+ theo DPI của từng màn hình.
+- Tự đứng ngoài khi bộ gõ Trung/Nhật/Hàn của Windows đang bật. Đặt lại từ khi click chuột, đổi cửa sổ, bấm phím mũi tên.
+- Thanh địa chỉ Chrome/Edge, Excel, Explorer: Dokey xoá phần gợi ý đang bôi đen trước khi sửa chữ, để `ddoox` ra "đỗ" chứ không ra "dđỗ".
+- **Gõ tiếng Hàn (2-beolsik):** chọn ở trang Kiểu gõ hoặc menu khay, không cần bật bộ gõ tiếng Hàn của Microsoft.
 
-<details>
-<summary><b>Dokey cho Windows 10/11</b>: bộ cài <code>Dokey-&lt;phiên bản&gt;-Windows-Setup.exe</code> cho x86, x64 và ARM64</summary>
+**Cập nhật.** Dokey tự kiểm tra bản mới và hiện thông báo của Windows. Bấm vào thông báo (hoặc menu khay › **Cập nhật lên Dokey X**) rồi chọn **Cập nhật ngay**: Dokey tải bộ cài, kiểm tra mã SHA-256 và phiên bản, cài đè đúng chỗ cũ rồi mở lại. Tắt ở trang Ứng dụng › **Tự kiểm tra bản mới**.
 
-> ⚠️ **Chưa được thử trên máy Windows thật.** Dokey cho Windows được viết trên macOS. Mọi kiểm thử dưới đây chạy trên máy ảo GitHub Actions (Windows Server 2022, x64). Bản x86 và ARM64 mới chỉ được build, chưa chạy lần nào.
+**Gỡ cài đặt.** Settings › Apps › Dokey › Uninstall, hoặc "Uninstall Dokey" trong Start menu.
 
-**Dokey 0.3** thêm ứng dụng cho Windows 10/11, một bộ cài cho cả x86, x64 và ARM64: `Dokey-<phiên bản>-Windows-Setup.exe`.
+Chi tiết: [apps/windows/README.md](apps/windows/README.md).
 
-- Biểu tượng **V/E** ở khay hệ thống; chuyển Anh/Việt bằng Ctrl+Shift hoặc Alt+Z, hoặc bấm vào biểu tượng.
-- Telex/VNI, kiểm tra chính tả, đặt dấu kiểu mới/cũ, khởi động cùng Windows.
-- **Chống nhảy chữ:** hook `WH_KEYBOARD_LL` nhẹ trên luồng riêng; mỗi lần sửa chữ là một lần `SendInput` duy nhất (xoá + chèn Unicode); phím gõ tiếp trong lúc chờ được xếp hàng sau chữ của Dokey nên không vượt lên trước được. Với Chrome, Edge và ứng dụng Electron (`Chrome_WidgetWin_*`) có thêm khoảng nghỉ ngắn giữa phím xoá và chữ mới.
-- Tự đứng ngoài khi bộ gõ Trung/Nhật/Hàn đang bật; đặt lại từ khi click chuột, đổi cửa sổ, bấm phím mũi tên.
-- Không cần quyền quản trị, không cần cài Visual C++ Redistributable.
+## Dokey 0.6: viết lại bằng Rust
 
-### Đã kiểm thử đến đâu
+Bản 0.6 thay toàn bộ mã C++ và Swift bằng Rust. Cách gõ không đổi: lõi mới trả lời từng phím giống lõi 0.5.4, trừ những chỗ sửa lỗi liệt kê bên dưới.
+
+| | 0.5.4 | 0.6.0 |
+|---|---|---|
+| Lõi gõ | C++17 | Rust, không thư viện ngoài, cấm `unsafe` ở mức trình biên dịch |
+| Ứng dụng Windows | C++ Win32 | Rust gọi thẳng Win32 (`windows-sys`) |
+| Ứng dụng macOS | Swift + AppKit | Rust gọi AppKit (`objc2`) |
+| Hệ thống build | CMake, `swiftc`, `clang++` | Một workspace Cargo |
+| API C (`dokey.h`) | 10 hàm | Giữ nguyên, thêm `dokey_version` |
+
+### Lỗi tìm thấy và đã sửa
+
+Việc viết lại đi kèm một đợt kiểm thử bàn phím: so từng phím với lõi C++ cũ trên 5,5 triệu chuỗi phím ngẫu nhiên, và chạy ứng dụng Windows trong một bộ mô phỏng bàn phím. Các lỗi dưới đây có trong thiết kế 0.5.4 và được sửa ở 0.6. Lỗi 3 đến 7 do bộ mô phỏng tìm ra và chưa được tái hiện trên máy thật. Lỗi 9 đến 11 được tìm ra khi đối chiếu từng tệp Swift với bản Rust; bản sửa chưa được chạy trên máy Mac.
+
+| # | Thành phần | Hiện tượng ở 0.5.4 | Cách sửa ở 0.6 |
+|---|---|---|---|
+| 1 | Lõi gõ | Backspace có thể viết lại những chữ không bị xoá: `twwo` hiện "two", bấm ⌫ lẽ ra còn "tw" thì lại thành "tư" | Backspace chỉ được trả về phép sửa khi phần chữ còn lại giữ nguyên và chỉ dấu thanh đổi chỗ. Trường hợp khác, phím đi qua và Dokey bắt đầu từ mới |
+| 2 | Lõi gõ | Emoji và ký tự ngoài BMP trong dấu ngắt từ và trong nội dung gõ tắt bị hỏng | Lõi xử lý theo code point, chỉ đổi sang UTF-16 ở ranh giới API |
+| 3 | Windows | Phím tắt hoặc Enter bấm ngay sau một từ được phát lại theo trạng thái Shift/Ctrl lúc phát chứ không phải lúc bấm: Ctrl+S có thể thành "s", Shift+Enter thành Enter | Phím bổ trợ được xếp hàng cùng thứ tự với phím thường |
+| 4 | Windows | Bấm Ctrl hoặc Alt lúc Dokey đang sửa chữ có thể biến phím xoá của Dokey thành Ctrl+Backspace (xoá cả từ) | Như lỗi 3 |
+| 5 | Windows | Ký tự Unicode do chương trình khác gửi tới (`VK_PACKET`) trong lúc Dokey đang sửa chữ bị phát lại sai và mất | Phát lại dưới dạng ký tự Unicode |
+| 6 | Windows | Khi dùng phím Delete để xoá gợi ý mà Shift đang được giữ, hệ thống nhận Shift+Delete (cắt) | Tự chuyển sang ký tự `·` |
+| 7 | Windows | Giữ một phím: lần nhấn đầu đi qua, một lần lặp sau bị nuốt, thì phím nhả cũng bị nuốt và hệ thống coi phím vẫn đang được giữ | Chỉ nuốt phím nhả khi không có lần nhấn nào đã đi qua |
+| 8 | Cập nhật trên Windows | Tên thẻ phát hành có ký tự lạ có thể chen vào đường dẫn tệp tải về; không có giới hạn kích thước tải | Chỉ nhận thẻ gồm `A-Z a-z 0-9 . + _ -`; giới hạn 512 MiB; từ chối dữ liệu vượt kích thước đã công bố |
+| 9 | Cập nhật trên macOS | Nếu không dời được bản cũ sang chỗ tạm, script thay ứng dụng vẫn chạy tiếp tới lệnh xoá bản đang cài | Bước dời bản cũ được kiểm tra riêng; thất bại thì dừng, không xoá gì |
+| 10 | Cập nhật trên macOS | Tệp `.dmg` không kèm mã SHA-256 bị so với mã của một tệp khác trong cùng bản phát hành, nên luôn bị từ chối | Mỗi tệp chỉ dùng mã của chính nó |
+| 11 | macOS | Bộ đếm từ bị hai luồng ghi cùng lúc; một giá trị tuỳ chọn hỏng trong `defaults` làm ứng dụng dừng đột ngột | Bộ đếm dùng biến nguyên tử; giá trị lạ được đưa về Telex / Unicode |
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+    K([Phím bấm]) --> T[Bắt phím<br/>event tap / hook]
+    T --> E[Dokey Core]
+    E --> P[Parser<br/>Telex · VNI]
+    P --> D{3.964 âm tiết}
+    D -- hợp lệ --> R[Dựng lại cả từ]
+    D -- không --> W[Giữ nguyên phím đã gõ]
+    R --> S[So với chữ đang hiển thị]
+    W --> S
+    S --> O([Xoá N ký tự + chèn chữ mới])
+```
+
+Lõi gõ không chạm vào màn hình. Nó nhận từng ký tự và trả về một phép sửa: xoá mấy ký tự, chèn chữ gì. Lớp nền tảng bắt phím, hỏi lõi, rồi thực hiện phép sửa. Phần quyết định thứ tự phím của ứng dụng Windows nằm sau một trait, nên chạy được nguyên vẹn trong bộ mô phỏng bàn phím mà không cần Windows thật.
+
+```
+Dokey/
+├── crates/
+│   ├── dokey-core/     Lõi gõ: Telex, VNI, chính tả, đặt dấu, gõ tắt, tiếng Hàn
+│   ├── dokey-capi/     API C (dokey.h): thư viện tĩnh và động
+│   └── dokey-cli/      Công cụ dòng lệnh dokey-cli
+├── apps/
+│   ├── windows/        Hook bàn phím, bảng điều khiển GDI+, tự cập nhật, bộ cài Inno Setup
+│   └── macos/          Event tap, bảng điều khiển AppKit, tự cập nhật, build.sh, install.sh
+├── include/dokey/      dokey.h
+├── docs/               Hình ảnh, kết quả kiểm thử
+├── site/               Trang giới thiệu
+└── .github/            CI, quy trình phát hành, ghi chú phát hành
+```
+
+## Chất lượng và kiểm thử
+
+Quy trình CI chạy `cargo fmt --check`, Clippy với cảnh báo tính là lỗi, và toàn bộ test trên Linux, macOS và Windows cho mỗi thay đổi. Mã `unsafe` chỉ có ở lớp gọi hệ điều hành và ở API C, mỗi khối kèm một dòng giải thích vì sao an toàn.
+
+| Lớp kiểm thử | Nội dung | Quy mô |
+|---|---|---|
+| Hồi quy | Ca viết tay, 1.171 từ tiếng Anh và từ lập trình phải giữ nguyên, 30 câu tiếng Việt gõ Telex | 1.380 phép kiểm |
+| Khứ hồi | Gõ toàn bộ 3.964 âm tiết với mọi thanh hợp lệ bằng Telex và VNI, kiểu dấu cũ, chữ hoa, phím dấu gõ trước phụ âm cuối | 174.057 phép kiểm |
+| Bộ chuẩn 0.5.4 | 4.000 chuỗi phím; câu trả lời từng phím phải trùng với lõi C++ 0.5.4 | 4.000 chuỗi |
+| Fuzz đối chiếu | Chuỗi phím ngẫu nhiên chạy song song trên lõi C++ 0.5.4 và lõi Rust | 5,5 triệu chuỗi; 7.574 chuỗi khác, tất cả do lỗi 1 ở trên |
+| Bất biến | Lõi luôn biết đúng chữ đang trên màn hình; Backspace chỉ bỏ ký tự cuối; emoji đi qua nguyên vẹn | 20.000 phiên gõ ngẫu nhiên |
+| Tiếng Hàn | Ghép âm tiết 2-beolsik và các bất biến của bộ ghép | 53.202 phép kiểm |
+| Mô phỏng bàn phím Windows | Bàn phím ảo, ô nhập có gợi ý tự hoàn thành, luồng gửi phím bị làm chậm. Kết quả khi chậm phải trùng kết quả tức thời | 18.000 lượt chậm, 6.000 lượt đối chiếu với lõi, 3.000 chuỗi sự kiện ngẫu nhiên |
+| Kiểm tra ngược | Tắt cơ chế xếp hàng phím bổ trợ thì 6 bài mô phỏng phải báo lỗi | 6/6 |
+| Gõ thật trên CI | `SendInput` vào Notepad, ô nhập có gợi ý, thanh địa chỉ thật của Chrome và Edge | Workflow `windows-app.yml` |
+
+### Đã kiểm chứng đến đâu
+
+Bảng này ghi đúng những gì đã chạy với mã 0.6.0.
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Build `Dokey.exe` cho x86, x64, ARM64 (MSVC, CRT tĩnh) và kiểm tra kiến trúc từng tệp | ✅ Mỗi lần CI |
-| Unit test: dựng chuỗi sự kiện `SendInput`, gắn `dwExtraInfo`, hợp đồng với engine | ✅ CI, x64 và x86 |
-| `Dokey.exe --self-test`: cài và gỡ hook bàn phím/chuột | ✅ CI, x64 và x86 |
-| **Gõ thật vào Notepad**: phím giả lập bằng `SendInput`, gõ thường (40 ms/phím) và gõ dồn hết tốc độ, đọc lại chữ trong Notepad: `Việt Nam đường windows Tôi yêu tiếng Việt` | ✅ CI, x64 (máy ảo) |
-| Bộ cài: cài im lặng, chọn đúng bản x64, có lối tắt Start menu, gỡ cài đặt sạch | ✅ CI, x64 (máy ảo) |
-| Tự cập nhật: đọc bản mới nhất trên GitHub, tải bộ cài thật, khớp SHA-256 và phiên bản; bộ cài chạy `/relaunch=1` tự mở lại `Dokey.exe --updated` | ✅ CI, x64 (máy ảo). Hộp thoại và thông báo ở khay chưa thử bằng tay |
-| Gõ trong Chrome, Edge, VS Code, Word… | ❌ Chưa kiểm thử |
-| Máy thật Windows 10/11, máy chậm, máy ARM64, bản x86 trên Windows 32-bit | ❌ Chưa kiểm thử |
-| Giao diện khay, menu, phím tắt chuyển Anh/Việt, khởi động cùng Windows | ❌ Chưa kiểm thử bằng tay |
+| Lõi gõ, API C, công cụ dòng lệnh: toàn bộ test | ✅ Windows 11 x64, máy phát triển |
+| Ứng dụng Windows: build bản release x64, 75 bài test gồm bộ mô phỏng bàn phím | ✅ Windows 11 x64, máy phát triển (toolchain GNU) |
+| Bảng điều khiển Windows: 10 trang vẽ ra ảnh, so với bản 0.5.4 | ✅ 9 trang trùng từng byte; trang Giới thiệu khác ở số phiên bản và số âm tiết |
+| Tự cập nhật trên Windows: đọc bản mới nhất trên GitHub, tải bộ cài, khớp SHA-256 và phiên bản | ✅ Máy phát triển (không chạy bộ cài) |
+| Biên dịch với Rust 1.85, phiên bản tối thiểu | ✅ Lõi và ứng dụng Windows |
+| Build MSVC cho x86, x64, ARM64; `Dokey.exe --self-test`; gõ thật bằng `SendInput`; bộ cài | ⏳ Workflow đã chuyển sang Cargo, chưa chạy với mã 0.6.0 |
+| Ứng dụng macOS: kiểm tra kiểu và Clippy cho `aarch64-apple-darwin` và `x86_64-apple-darwin`; các bài test phần logic (phân loại ứng dụng, cách gửi phím, tuỳ chọn, cập nhật) | ✅ Biên dịch chéo từ Windows, máy phát triển |
+| Ứng dụng macOS: liên kết, đóng gói `Dokey.app`, `--self-test`, chạy giao diện AppKit, gõ thật | ⚠️ Chưa chạy lần nào. Mã Rust của bản macOS chưa từng được chạy trên máy Mac; workflow CI trên macOS 15 đã viết, chưa chạy |
+| Gõ tay hằng ngày bằng bản 0.6.0 trên máy thật | ❌ Chưa |
 
-Bộ cài chưa ký số nên SmartScreen có thể cảnh báo: chọn **More info → Run anyway**. Chi tiết: [apps/windows/README.md](apps/windows/README.md).
+Kết quả gõ thật của các bản trước trên macOS: [docs/TESTING.md](docs/TESTING.md).
+
+## Quyền riêng tư và bảo mật
+
+- **Phím gõ không rời khỏi máy.** Dokey không ghi lại phím gõ, không thu thập dữ liệu, không có máy chủ riêng.
+- **Kết nối mạng duy nhất** là việc kiểm tra và tải bản mới từ GitHub Releases qua HTTPS. Bạn tắt được ở trang Ứng dụng › **Tự kiểm tra bản mới**.
+- **Bản cập nhật được kiểm tra trước khi cài:** mã SHA-256 phải khớp với bản phát hành, và phiên bản ghi trong tệp phải đúng là bản được báo. Bộ cài Windows chưa có chữ ký số, nên độ tin cậy hiện dựa vào kết nối HTTPS tới GitHub.
+- **Nhật ký gỡ lỗi mặc định tắt** và chỉ nằm trên máy bạn khi bạn tự bật (`~/Library/Logs/Dokey.log` trên macOS, `%TEMP%\dokey-debug.log` trên Windows). Trên Windows, nhật ký chỉ ghi sự kiện và số ký tự, không ghi phím nào được gõ.
+- **Quyền hệ thống.** macOS yêu cầu quyền Trợ năng cho mọi bộ gõ kiểu này. Trên Windows, Dokey chạy bằng quyền người dùng thường và không gõ được vào cửa sổ chạy quyền Administrator.
+
+## Dành cho nhà phát triển
+
+```console
+$ dokey-cli "Xin chaof cacs banj, Dokey gox tieengs Vieetj khoong nhayr chuwx."
+Xin chào các bạn, Dokey gõ tiếng Việt không nhảy chữ.
+```
+
+<details>
+<summary><b>Build từ mã nguồn</b></summary>
+
+Cần Rust 1.85 trở lên. Trên Windows, bản phát hành được build bằng toolchain MSVC (Visual Studio Build Tools 2022). Trên macOS cần Command Line Tools.
+
+```bash
+# Lõi gõ, API C và công cụ dòng lệnh
+cargo test -p dokey-core -p dokey-capi -p dokey-cli
+cargo build --release -p dokey-cli
+
+# Ứng dụng Windows -> target/release/Dokey.exe
+cargo test -p dokey-windows
+cargo build --release -p dokey-windows
+
+# Ứng dụng macOS -> apps/macos/build/Dokey.app và Dokey-<phiên bản>.dmg
+apps/macos/build.sh --dmg
+```
 
 </details>
 
-## ❓ Câu hỏi thường gặp
+<details>
+<summary><b>Công cụ dòng lệnh</b></summary>
+
+```bash
+dokey-cli "Vieetj Nam"                 # Việt Nam
+echo "chaof buooir sangs" | dokey-cli  # chào buổi sáng
+dokey-cli --vni "Vie65t Nam"           # Việt Nam
+dokey-cli --old-tone "hoaf binhf"      # hòa bình
+dokey-cli --korean "gksrnr"            # 한국
+```
+
+</details>
+
+<details>
+<summary><b>Dùng lõi gõ từ Rust</b></summary>
+
+```rust
+use dokey_core::{Engine, Options};
+
+assert_eq!(Engine::simulate("tieengs Vieetj ", &Options::default()), "tiếng Việt ");
+
+let mut engine = Engine::new(Options::default());
+assert!(!engine.key('a').handled);       // "a" đi qua
+let edit = engine.key('a');              // "aa" -> "â"
+assert_eq!((edit.backspaces, edit.insert.as_str()), (1, "â"));
+```
+
+</details>
+
+<details>
+<summary><b>Dùng lõi gõ qua API C</b></summary>
+
+Gói `dokey-core-<phiên bản>-<nền tảng>` ở trang Releases có `dokey-cli`, thư viện tĩnh, thư viện động và `dokey.h`.
+
+```c
+#include <dokey/dokey.h>
+
+dokey_options opt = { DOKEY_TELEX, DOKEY_UNICODE, /*modern*/ 1, /*spell*/ 1, /*quick telex*/ 0 };
+dokey_engine* engine = dokey_create(&opt);
+
+dokey_edit edit;
+if (dokey_key(engine, typedChar, &edit)) {
+    // Nuốt phím gốc, xoá edit.backspaces ký tự, rồi chèn edit.text (UTF-16).
+} else {
+    // Để phím gốc đi qua.
+}
+dokey_reset(engine);      // khi click chuột, đổi ứng dụng, bấm phím mũi tên
+dokey_destroy(engine);
+```
+
+</details>
+
+Đặc tả hành vi của lõi gõ: [SPEC.md](SPEC.md).
+
+## Câu hỏi thường gặp
 
 <details>
 <summary><b>Bộ gõ tiếng Việt nào tốt cho Mac?</b></summary>
@@ -209,26 +385,26 @@ Dokey là bộ gõ tiếng Việt miễn phí cho macOS 10.13 trở lên, chạy
 <details>
 <summary><b>Vì sao gõ tiếng Việt trên Chrome hay bị nhảy chữ?</b></summary>
 
-Chrome và các ứng dụng Electron xử lý phím ở một tiến trình riêng, nên phím xoá và chữ mới có thể đến lệch thứ tự hoặc bị bỏ qua. Dokey chèn phím sửa ngay tại vị trí bắt phím, bôi đen chữ cũ rồi gõ đè cả cụm trong một lần, và không dùng mã phím của phím bạn đang giữ.
+Chrome và các ứng dụng Electron xử lý phím ở một tiến trình riêng, nên phím xoá và chữ mới có thể đến lệch thứ tự hoặc bị bỏ qua. Dokey chèn phím sửa ngay tại nơi bắt phím, bôi đen chữ cũ rồi gõ đè cả cụm trong một lần, và không dùng mã phím của phím bạn đang giữ.
 
 </details>
 
 <details>
 <summary><b>Gõ tiếng Việt trong ChatGPT, Claude bị mất chữ (Hãy thành Hy)?</b></summary>
 
-Đây là lỗi thường gặp với các ô soạn thảo kiểu ProseMirror. Dokey 0.3.2 trở lên đã sửa lỗi này: cài Dokey và cấp quyền Trợ năng là gõ được bình thường.
+Đây là lỗi thường gặp với các ô soạn thảo kiểu ProseMirror. Dokey đã sửa lỗi này từ bản 0.3.2: cài Dokey và cấp quyền Trợ năng là gõ được bình thường.
 
 </details>
 
 <details>
 <summary><b>Dokey có miễn phí không? Có dùng mã của Unikey hay OpenKey không?</b></summary>
 
-Dokey miễn phí cho người dùng cá nhân, không quảng cáo, không có bản trả phí. Dokey được viết mới hoàn toàn với lõi Dokey Core (C++17) và không chứa mã của bộ gõ nào khác.
+Dokey miễn phí cho người dùng cá nhân, không quảng cáo, không có bản trả phí. Dokey được viết mới hoàn toàn quanh lõi gõ riêng là Dokey Core (Rust) và không chứa mã của bộ gõ nào khác.
 
 </details>
 
 <details>
-<summary><b>Đã cài nhưng gõ không ra dấu?</b></summary>
+<summary><b>Đã cài trên Mac nhưng gõ không ra dấu?</b></summary>
 
 Dokey cần quyền **Trợ năng**. Mở **System Settings › Privacy & Security › Accessibility**, xoá Dokey (−), thêm lại `/Applications/Dokey.app` (+) rồi bật công tắc. Sau mỗi lần cập nhật đều phải làm lại bước này. Bảng điều khiển có thẻ **Quyền Trợ năng** cho biết Dokey đã sẵn sàng chưa.
 
@@ -244,124 +420,33 @@ Khi một ứng dụng bật Secure Input (ô mật khẩu, tuỳ chọn Secure 
 <details>
 <summary><b>Gõ nhanh trên máy cũ vẫn thỉnh thoảng sai chữ?</b></summary>
 
-Mở bảng điều khiển, vào trang **Ứng dụng**, bật **Tương thích máy chậm**. Nếu vẫn còn lỗi, hãy báo kèm tên ứng dụng và chuỗi phím đã gõ (ví dụ `Haxy` → `Hy`).
+Mở bảng điều khiển, vào trang **Ứng dụng**, bật **Tương thích máy chậm**. Nếu vẫn còn lỗi, hãy báo ở [Issues](https://github.com/dhtoan/Dokey/issues) kèm tên ứng dụng và chuỗi phím đã gõ (ví dụ `Haxy` → `Hy`).
 
 </details>
 
 <details>
 <summary><b>Muốn tắt tiếng Việt cho một ứng dụng?</b></summary>
 
-Bật **Nhớ chế độ theo ứng dụng** (mặc định đang bật), mở ứng dụng đó và bấm ⌃⇧ để chuyển sang tiếng Anh. Lần sau mở lại, ứng dụng đó tự ở chế độ tiếng Anh.
+Bật **Nhớ chế độ theo ứng dụng** (mặc định đang bật), mở ứng dụng đó và bấm phím chuyển (⌃⇧ trên Mac, Ctrl+Shift trên Windows) để sang tiếng Anh. Lần sau mở lại, ứng dụng đó tự ở chế độ tiếng Anh.
 
 </details>
 
-## 🔒 Quyền riêng tư
-
-Dokey chạy hoàn toàn trên máy của bạn. Dokey không kết nối mạng, không thu thập dữ liệu và không lưu lại phím gõ. Nhật ký gỡ lỗi mặc định tắt; chỉ khi bạn tự bật nó thì Dokey mới ghi vào `~/Library/Logs/Dokey.log` trên máy.
-
-## 🛠 Dành cho nhà phát triển
-
-Dokey Core là thư viện C++17 độc lập, có API C ổn định để tích hợp vào Swift, Win32 hay Kotlin.
-
-```console
-$ dokey "Xin chaof cacs banj, Dokey gox tieengs Vieetj khoong nhayr chuwx."
-Xin chào các bạn, Dokey gõ tiếng Việt không nhảy chữ.
-```
-
-<details>
-<summary><b>Công cụ dòng lệnh, build và API C</b></summary>
-
-```bash
-dokey "Vieetj Nam"                 # Việt Nam
-echo "chaof buooir sangs" | dokey  # chào buổi sáng
-dokey --vni "Vie65t Nam"           # Việt Nam
-dokey --old-tone "hoaf binhf"      # hòa bình
-```
-
-Build từ mã nguồn (CMake 3.16+, trình biên dịch C++17):
-
-```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release
-ctest --test-dir build -C Release
-```
-
-Tích hợp: chuyển từng phím cho engine, rồi thực hiện phép sửa mà engine trả về.
-
-```c
-#include <dokey/dokey.h>
-
-dokey_options opt = { DOKEY_TELEX, DOKEY_UNICODE, /*modern*/ 1, /*spell*/ 1 };
-dokey_engine* engine = dokey_create(&opt);
-
-dokey_edit edit;
-if (dokey_key(engine, typedChar, &edit)) {
-    // Nuốt phím gốc, xoá edit.backspaces ký tự, rồi chèn edit.text (UTF-16).
-} else {
-    // Để phím gốc đi qua.
-}
-dokey_backspace(engine);  // khi người dùng bấm Backspace
-dokey_reset(engine);      // khi click chuột, đổi ứng dụng, bấm phím mũi tên
-dokey_destroy(engine);
-```
-
-</details>
-
-### Kiến trúc
-
-```mermaid
-flowchart LR
-    K([Phím bấm]) --> T[Bắt phím<br/>event tap / hook]
-    T --> E[dokey_key]
-    E --> P[Parser<br/>Telex · VNI]
-    P --> D{Từ điển<br/>3.759 âm tiết}
-    D -- hợp lệ --> R[Dựng lại cả từ]
-    D -- không --> W[Giữ nguyên phím đã gõ]
-    R --> S[So với chữ đang hiển thị]
-    W --> S
-    S --> O([Xoá N ký tự + chèn chữ mới])
-```
-
-```
-Dokey/
-├── include/dokey/        API công khai: dokey.h (C), engine.hpp (C++)
-├── src/                  Lõi: parser Telex/VNI, đặt dấu, từ điển âm tiết, Unicode
-├── tools/                Công cụ dòng lệnh dokey
-├── tests/                20.635 ca kiểm thử lõi, dữ liệu từ thật trong tests/data
-├── apps/
-│   ├── macos/            Swift + AppKit: event tap, bảng điều khiển, build.sh, install.sh
-│   └── windows/          C++ Win32 + GDI+: hook bàn phím, bảng điều khiển, bộ cài Inno Setup
-├── docs/                 Hình ảnh, kết quả kiểm thử
-└── .github/              CI, quy trình phát hành, ghi chú phát hành
-```
-
-| Thư mục | Nội dung |
-|---|---|
-| `include/dokey/` | API công khai: C (`dokey.h`) và C++ (`engine.hpp`) |
-| `src/` | Parser, quy tắc đặt dấu, từ điển âm tiết, bảng ký tự Unicode |
-| `tools/` · `tests/` | Công cụ dòng lệnh `dokey` · 20.635 ca kiểm thử |
-| `apps/macos/` | Ứng dụng macOS (Swift + AppKit), script build và cài đặt |
-| `apps/windows/` | Ứng dụng Windows (C++ Win32), bộ cài Inno Setup |
-| `SPEC.md` · `docs/` | Đặc tả hành vi · kết quả kiểm thử, hình ảnh |
-
-**Chất lượng:** 20.635 ca kiểm thử chạy trên Linux, macOS và Windows sau mỗi lần thay đổi:
-- phép thử khứ hồi: gõ toàn bộ 3.964 âm tiết với cả 6 thanh;
-- bộ kiểm thử hồi quy gồm 1.171 từ tiếng Anh và từ lập trình (phải giữ nguyên) và 30 câu tiếng Việt thật gõ Telex. Mã biên dịch không có cảnh báo với `-Wall -Wextra -Wpedantic`.
-
-## 🗺 Lộ trình
+## Lộ trình
 
 | Phiên bản | Nội dung | Trạng thái |
 |---|---|---|
-| **0.1** | Dokey Core: Telex, VNI, kiểm tra chính tả, API C/C++, công cụ dòng lệnh | ✅ |
-| **0.2** | Ứng dụng macOS (Swift + AppKit, Intel và Apple Silicon) | ✅ |
-| **0.3** | Ứng dụng Windows; sửa mất chữ trong Claude và trình duyệt; bảng điều khiển mới; cài không cảnh báo | ✅ |
-| **0.4** | Gõ tắt, Quick Telex, hoàn tác bằng Esc, mở lại từ, loại trừ ứng dụng, Google Docs, Spotlight, kiểm tra cập nhật | ✅ |
-| 0.5 | Công cụ chuyển mã, bảng mã TCVN3, VNI Windows, CP1258; gõ nhanh trên Windows | 🗓️ |
+| **0.1** | Dokey Core: Telex, VNI, kiểm tra chính tả, API C, công cụ dòng lệnh | ✅ |
+| **0.2** | Ứng dụng macOS (Intel và Apple Silicon) | ✅ |
+| **0.3** | Ứng dụng Windows; sửa mất chữ trong Claude và trình duyệt; bảng điều khiển mới | ✅ |
+| **0.4** | Gõ tắt, Quick Telex, hoàn tác bằng Esc, mở lại từ, loại trừ ứng dụng, Google Docs, Spotlight | ✅ |
+| **0.5** | Gõ tiếng Hàn 2-beolsik (thử nghiệm), tự cập nhật trên macOS và Windows, sửa lỗi trên thanh địa chỉ trình duyệt | ✅ |
+| **0.6** | Viết lại toàn bộ bằng Rust; bộ mô phỏng bàn phím; sửa 11 lỗi ở trên | 🚧 Chờ CI và gõ thử trên máy thật |
+| Sau 0.6 | Công cụ chuyển mã; bảng mã TCVN3, VNI Windows, CP1258 | 🗓️ |
 | 1.0 | Ký số và notarize, phát hành chính thức | 🗓️ |
 
-Các thay đổi theo từng phiên bản: [Releases](https://github.com/dhtoan/Dokey/releases).
+Thay đổi theo từng phiên bản: [Releases](https://github.com/dhtoan/Dokey/releases).
 
-## ☕ Đồng hành cùng Dokey
+## Đồng hành cùng Dokey
 
 Dokey **miễn phí** cho người dùng cá nhân, và sẽ luôn như vậy. Dokey không có quảng cáo, không thu thập dữ liệu và không có bản trả phí.
 
@@ -410,15 +495,15 @@ Muốn được ghi tên trong mục **Những người đồng hành** bên dư
 
 *Chưa có ai cả. Hãy là người đầu tiên!*
 
-## 📄 Bài viết về Dokey
+## Bài viết về Dokey
 
-Thiết kế, cách cài đặt và kết quả kiểm thử của Dokey được trình bày trong một working paper (tiếng Anh):
+Thiết kế và kết quả kiểm thử của Dokey được trình bày trong một working paper (tiếng Anh). Bài viết mô tả bản cài đặt bằng C++ trước 0.6; mô hình "dựng lại cả từ sau mỗi phím" vẫn giữ nguyên trong bản Rust.
 
 > Do Huy Toan (2026). *Dokey: A Vietnamese Input Method That Rebuilds the Whole Word on Every Keystroke* (Version 2) [Working paper]. Zenodo. https://doi.org/10.5281/zenodo.23888629
 
 PDF: [dhtoan.github.io/papers/dokey-2026](https://dhtoan.github.io/papers/dokey-2026/) · [Zenodo](https://zenodo.org/records/23888629)
 
-## ⚖️ Giấy phép
+## Giấy phép
 
 Dokey là **phần mềm độc quyền**. © 2026 Do Huy Toan ([dhtoan](https://github.com/dhtoan)). All rights reserved.
 

@@ -2,3 +2,4 @@
 .DS_Store
 /apps/macos/build/
 /site/assets/
+/target/

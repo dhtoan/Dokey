@@ -1,23 +1,33 @@
 # Dokey cho macOS
 
-Ứng dụng bộ gõ tiếng Việt trên thanh menu, viết bằng Swift + AppKit, chạy trên lõi [Dokey Core](../../README.md).
+Ứng dụng bộ gõ tiếng Việt và tiếng Hàn trên thanh menu, viết bằng Rust + AppKit (qua các crate `objc2`), chạy trên lõi [Dokey Core](../../README.md).
 
 - macOS 10.13 trở lên trên Intel; macOS 11 trở lên trên Apple Silicon (một tệp Universal).
 - Giao diện dựng hoàn toàn bằng mã, không dùng storyboard hay xib.
-- Gọi engine qua API C `include/dokey/dokey.h`.
+- Gọi engine trực tiếp qua crate `dokey-core`, không qua API C.
+
+> **Trạng thái bản 0.6.0.** Bản Rust là bản chuyển từng tệp từ mã Swift 0.5.4. Mã đã qua kiểm tra kiểu và Clippy cho cả hai kiến trúc và 109 bài test phần logic, nhưng **chưa từng được liên kết hay chạy trên máy Mac**: lần build đầu tiên trên macOS (CI hoặc `build.sh`) mới là phép thử thật. Bảng đầy đủ: [README](../../README.md#đã-kiểm-chứng-đến-đâu).
 
 ## Build
 
-Chỉ cần **Command Line Tools** (`xcode-select --install`), không cần Xcode:
+Cần **Command Line Tools** (`xcode-select --install`) và **Rust** (cài bằng [rustup](https://rustup.rs)), không cần Xcode:
 
 ```bash
 apps/macos/build.sh          # -> apps/macos/build/Dokey.app
-apps/macos/build.sh --dmg    # thêm apps/macos/build/Dokey-0.4.0.dmg
+apps/macos/build.sh --dmg    # thêm apps/macos/build/Dokey-<phiên bản>.dmg
 ```
 
-Script biên dịch Dokey Core bằng `clang++` cho từng kiến trúc, biên dịch app bằng `swiftc`, gộp bằng `lipo`, vẽ biểu tượng, nhúng thư viện Swift cho macOS 10.13 – 10.14.3, ký ad-hoc, rồi chạy `Dokey --self-test`.
+Script chạy `cargo build --release -p dokey-macos` cho từng kiến trúc (`x86_64-apple-darwin` với `MACOSX_DEPLOYMENT_TARGET=10.13`, `aarch64-apple-darwin` với `11.0`; thiếu target nào thì tự `rustup target add`), gộp bằng `lipo`, dựng `Dokey.app`, vẽ biểu tượng (`Dokey --make-iconset`), ký ad-hoc, rồi chạy `Dokey --self-test`.
 
-Biến môi trường: `VERSION` (mặc định `0.4.0`), `ARCHS` (mặc định `"x86_64 arm64"`).
+Biến môi trường: `VERSION` (mặc định là `version` trong `Cargo.toml` ở gốc repo), `BUILD` (mặc định là số commit), `ARCHS` (mặc định `"x86_64 arm64"`), `CARGO_TARGET_DIR`.
+
+Trên máy không phải Mac vẫn kiểm tra được phần lớn mã:
+
+```bash
+cargo test -p dokey-macos                                   # phần không phụ thuộc AppKit, chạy trên mọi hệ điều hành
+rustup target add aarch64-apple-darwin
+cargo check -p dokey-macos --target aarch64-apple-darwin    # kiểm tra kiểu cho phần AppKit, không cần SDK của Apple
+```
 
 ## Cài đặt và cấp quyền
 
@@ -79,7 +89,7 @@ Thiết kế theo phong cách các tiện ích Mac hiện đại: nền tím vio
 
 Khi Dokey tự chạy lúc đăng nhập, bảng điều khiển không hiện ra; Dokey chỉ nằm trên thanh menu. Khi cửa sổ đang mở, Dokey có biểu tượng trên Dock và trong ⌘-Tab.
 
-`Dokey --render-panel <tiền tố>` vẽ bốn trang ra `<tiền tố>-1.png` … `-4.png` để xem thiết kế mà không cần mở cửa sổ.
+`Dokey --render-panel <tiền tố>` vẽ năm trang ra `<tiền tố>-1.png` … `-5.png` để xem thiết kế mà không cần mở cửa sổ.
 
 `Dokey --render-marketing docs/images` vẽ banner và ảnh chụp cửa sổ (có khung, bóng đổ, dữ liệu mẫu) dùng trong README.
 
@@ -100,9 +110,9 @@ Khi Dokey tự chạy lúc đăng nhập, bảng điều khiển không hiện r
 ## Cách hoạt động
 
 ```
-phím ─▶ CGEventTap (session, luồng riêng) ─▶ dokey_key()
-                                         ├─ 0: để phím gốc đi qua
-                                         └─ 1: nuốt phím gốc, gửi N Backspace + chữ mới (UTF-16)
+phím ─▶ CGEventTap (session, luồng riêng) ─▶ Dokey::key()
+                                         ├─ không đổi gì: để phím gốc đi qua
+                                         └─ có sửa: nuốt phím gốc, gửi N Backspace + chữ mới (UTF-16)
 ```
 
 - **Luồng riêng cho event tap.** Tap chạy trên run loop của một luồng riêng, nên menu hay cửa sổ đang mở không làm chậm việc gõ.
@@ -118,29 +128,41 @@ phím ─▶ CGEventTap (session, luồng riêng) ─▶ dokey_key()
   | Thường | TextEdit, Notes, Pages… | tối đa 20 ký tự mỗi sự kiện, không nghỉ |
 
   Bật **Tương thích máy chậm** để nhân đôi các khoảng nghỉ.
-- **Từ mới.** Dokey gọi `dokey_reset` khi: click chuột, phím mũi tên/Home/End/Page, Esc, Forward Delete, phím tắt có ⌘ ⌃ ⌥, đổi ứng dụng, và khi giữ phím (autorepeat).
-- **Backspace** đi qua nguyên vẹn; engine chỉ cập nhật từ đang gõ (`dokey_backspace`).
+- **Từ mới.** Dokey gọi `Dokey::reset` khi: click chuột, phím mũi tên/Home/End/Page, Esc, Forward Delete, phím tắt có ⌘ ⌃ ⌥, đổi ứng dụng, và khi giữ phím (autorepeat).
+- **Backspace** thường đi qua nguyên vẹn; engine cập nhật từ đang gõ (`Dokey::backspace_edit`). Khi dấu phải dời chỗ, Dokey nuốt phím và gửi lại phần chữ đã đổi.
 - **Enter và Tab** kết thúc từ: nếu engine cần sửa từ (ví dụ `thuowr` → thuở), Dokey sửa trước rồi mới gửi lại phím Enter/Tab.
 - **Watchdog.** Khi macOS tắt tap (`kCGEventTapDisabledByTimeout`), Dokey bật lại ngay trong callback. Một bộ đếm giờ 2 giây kiểm tra thêm, và tự tạo tap ngay khi người dùng vừa cấp quyền.
 
 ## Mã nguồn
 
+Phần không phụ thuộc AppKit nằm ngay trong `src/` và có unit test chạy trên mọi hệ điều hành. Phần gọi AppKit nằm trong `src/mac/` và chỉ được biên dịch cho macOS.
+
 | Tệp | Nội dung |
 |---|---|
-| `Sources/KeyboardTap.swift` | Event tap, xử lý phím, gửi phím tổng hợp |
-| `Sources/Engine.swift` | Lớp bọc API C, an toàn khi dùng từ nhiều luồng |
-| `Sources/AppClassifier.swift` | Phân loại trình duyệt / Electron / thường, khoảng nghỉ |
-| `Sources/AppDelegate.swift` | Thanh menu, chế độ theo ứng dụng, watchdog |
-| `Sources/ControlPanel.swift` | Cửa sổ bảng điều khiển |
-| `Sources/PanelControls.swift` | Nút gạt, nút tròn, thanh bên… vẽ bằng mã |
-| `Sources/MacroEditor.swift` | Cửa sổ sửa danh sách gõ tắt |
-| `Sources/Updater.swift` | Kiểm tra và cài bản mới từ GitHub Releases |
-| `Sources/Marketing.swift` | Vẽ banner và ảnh chụp cho README |
-| `Sources/Settings.swift` | Tuỳ chọn người dùng, phím chuyển |
-| `Sources/PermissionWindow.swift` | Cửa sổ hướng dẫn cấp quyền Trợ năng |
-| `Sources/LoginItem.swift` | Khởi động cùng macOS |
-| `Sources/StatusIcon.swift` | Biểu tượng V/E trên thanh menu, vẽ bằng mã |
-| `Sources/SelfTest.swift` | `Dokey --self-test`, chạy trong CI |
-| `tools/make_icon.swift` | Vẽ biểu tượng ứng dụng |
+| `src/main.rs` | Điểm vào; trên hệ điều hành khác chỉ in thông báo rồi thoát |
+| `src/engine.rs` | Lớp bọc Dokey Core, an toàn khi dùng từ nhiều luồng |
+| `src/tap_logic.rs` | Quyết định cho từng phím: để đi qua, nuốt, hay thay bằng chữ mới |
+| `src/delivery.rs` | Lập kế hoạch gửi phím tổng hợp: Backspace hay bôi đen, chia chữ theo sự kiện, khoảng nghỉ |
+| `src/apps.rs` | Phân loại trình duyệt / Electron / thường, khoảng nghỉ, quy tắc theo trang web |
+| `src/keys.rs` | Mã phím, phím chuyển |
+| `src/prefs.rs` | Tên khoá tuỳ chọn và giá trị mặc định |
+| `src/release.rs`, `src/json.rs` | Đọc thông tin bản phát hành từ GitHub, so sánh phiên bản |
+| `src/launch_agent.rs` | Tệp LaunchAgent cho macOS trước 13 |
+| `src/l10n.rs` | Chuỗi giao diện tiếng Việt / tiếng Hàn |
+| `src/self_checks.rs`, `src/text_box.rs` | Các phép thử của `--self-test` không cần hệ thống |
+| `src/mac/tap.rs` | Event tap, gửi phím tổng hợp |
+| `src/mac/app_delegate.rs` | Thanh menu, chế độ theo ứng dụng, watchdog |
+| `src/mac/control_panel.rs` | Cửa sổ bảng điều khiển |
+| `src/mac/controls.rs` | Nút gạt, nút tròn, thanh bên… vẽ bằng mã |
+| `src/mac/macro_editor.rs` | Cửa sổ sửa danh sách gõ tắt |
+| `src/mac/updater.rs` | Kiểm tra và cài bản mới từ GitHub Releases |
+| `src/mac/marketing.rs` | Vẽ banner và ảnh chụp cho README |
+| `src/mac/settings.rs` | Tuỳ chọn người dùng (UserDefaults) |
+| `src/mac/permission.rs` | Cửa sổ hướng dẫn cấp quyền Trợ năng |
+| `src/mac/login_item.rs` | Khởi động cùng macOS |
+| `src/mac/status_icon.rs` | Biểu tượng V/E trên thanh menu, vẽ bằng mã |
+| `src/mac/self_test.rs` | `Dokey --self-test`, chạy trong CI; `Dokey --render-panel` |
+| `src/mac/app_icon.rs` | Vẽ biểu tượng ứng dụng (`Dokey --make-iconset`) |
+| `src/mac/bitmap.rs`, `src/mac/ax.rs`, `src/mac/util.rs` | Hàm dùng chung: vẽ ra PNG, đọc Accessibility, tiện ích AppKit |
 
 © 2026 Do Huy Toan. All rights reserved.

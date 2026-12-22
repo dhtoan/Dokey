@@ -1,8 +1,8 @@
 # Dokey cho Windows
 
-> ⚠️ **Chưa được thử trên máy Windows thật.** Ứng dụng được viết trên macOS và chỉ được build, chạy unit test, self-test và thử cài/gỡ trên máy ảo GitHub Actions (`windows-2022`). Hãy thử kỹ trước khi dùng hằng ngày và báo lỗi tại Issues.
+Bộ gõ tiếng Việt cho Windows 10/11 (x86, x64, ARM64). Từ bản 0.6, ứng dụng được viết bằng Rust, gọi thẳng Win32 qua `windows-sys` và dùng lõi [Dokey Core](../../README.md) (`crates/dokey-core`).
 
-Bộ gõ tiếng Việt cho Windows 10/11 (x86, x64, ARM64), viết bằng C++ Win32, dùng lõi [Dokey Core](../../README.md) qua C API `include/dokey/dokey.h`.
+> **Trạng thái bản 0.6.0.** Bản Rust đã được build và chạy toàn bộ test (gồm bộ mô phỏng bàn phím) trên một máy Windows 11 x64. Bản build MSVC cho ba kiến trúc, `--self-test`, bài gõ thật bằng `SendInput` và bộ cài chạy trên GitHub Actions (`windows-2022`) và chưa chạy lần nào với mã 0.6.0. Bảng đầy đủ: [README](../../README.md#đã-kiểm-chứng-đến-đâu).
 
 ## Cài đặt
 
@@ -38,7 +38,7 @@ Bộ cài chưa được ký số, nên Windows SmartScreen có thể cảnh bá
 |---|---|
 | Bắt phím | `WH_KEYBOARD_LL` trên một luồng riêng. Hook chỉ chạy engine rồi xếp việc vào hàng đợi, không bao giờ chờ, để Windows không gỡ hook. |
 | Gửi chữ | Khi `dokey_key` trả 1: xoá và chèn chữ (`KEYEVENTF_UNICODE`) bằng **một lần `SendInput`** trên luồng gửi. Khi trả 0: phím gốc đi qua. |
-| Không nhảy chữ | Mỗi sự kiện Dokey gửi đều gắn `dwExtraInfo`. Từ lúc xếp việc tới lúc hook thấy sự kiện cuối của nó quay về, các phím người dùng gõ tiếp được xếp sau, nên không thể vượt lên trước chữ của Dokey. |
+| Không nhảy chữ | Mỗi sự kiện Dokey gửi đều gắn `dwExtraInfo`. Từ lúc xếp việc tới lúc hook thấy sự kiện cuối của nó quay về, các phím người dùng gõ tiếp được xếp sau, nên không thể vượt lên trước chữ của Dokey. Từ bản 0.6, Shift, Ctrl, Alt và Win cũng được xếp hàng theo đúng thứ tự bấm, nên phím tắt bấm ngay sau một từ (Ctrl+S, Shift+Enter) vẫn giữ đúng nghĩa. Quy tắc đầy đủ: [SPEC.md, mục 10](../../SPEC.md). |
 | Gợi ý tự hoàn thành | Thanh địa chỉ trình duyệt, Excel, Explorer bôi đen phần gợi ý sau con trỏ, nên phím xoá đầu tiên chỉ xoá phần gợi ý (`thaayf` thành "thaầy"). Trước các phím xoá, Dokey gõ một ký tự `·` (U+00B7) để thay chỗ bôi đen rồi xoá thêm một lần. Không dùng ký tự vô hình U+200B: thanh địa chỉ bỏ qua nó và hiện lại gợi ý (`ddoox` vẫn thành "dđỗ"). Registry `SelectionGuard` đổi được ký tự này (0 tắt, 65535 dùng phím Delete). |
 | Chrome, Edge, Electron | Nhận ra cửa sổ lớp `Chrome_WidgetWin_*` và nghỉ ngắn (mặc định 12 ms, `ChromiumPauseMs` trong registry) giữa phím xoá và chữ mới. |
 | Google Docs, Sheets, Slides | Nhận ra qua tiêu đề cửa sổ (tiếng Anh hoặc tiếng Việt): gửi từng phím một, nghỉ 2 ms giữa các phím và 6 ms trước chữ mới (gấp đôi khi bật Tương thích máy chậm). |
@@ -52,19 +52,31 @@ Giới hạn đã biết:
 
 Gỡ lỗi: đặt registry `HKCU\Software\Dokey\DebugLog` = 1 (DWORD) rồi mở lại Dokey; mỗi phím, mỗi lần sửa chữ và mỗi lần đặt lại từ được ghi vào `%TEMP%\dokey-debug.log` (chỉ ghi sự kiện và số phím xoá/số ký tự, không ghi phím nào được gõ). Xoá giá trị đó để tắt.
 
+## Mã nguồn
+
+| Tệp | Nội dung |
+|---|---|
+| `src/input.rs` | Logic của hook: hỏi engine, xếp việc, giữ đúng thứ tự phím. Không gọi Win32, chạy được trong bộ mô phỏng |
+| `src/input_tests.rs` | Bộ mô phỏng bàn phím: bàn phím ảo, ô nhập có gợi ý, luồng gửi bị làm chậm |
+| `src/keyboard.rs` | `WH_KEYBOARD_LL`, hook chuột, luồng gửi `SendInput` |
+| `src/app.rs` | Cửa sổ ẩn, biểu tượng khay, menu, phím chuyển, theo dõi cửa sổ đang gõ |
+| `src/panel.rs` | Bảng điều khiển vẽ bằng GDI+ |
+| `src/updater.rs`, `src/release.rs` | Tự cập nhật: đọc bản phát hành, tải bộ cài, kiểm tra SHA-256 và phiên bản |
+| `src/settings.rs`, `src/registry.rs` | Tuỳ chọn và nơi lưu (`HKCU\Software\Dokey`) |
+| `build.rs` | Nhúng biểu tượng, manifest và thông tin phiên bản (lấy từ `Cargo.toml`) |
+
 ## Build
 
-Cần Visual Studio 2022 (có công cụ ARM64 nếu build ARM64) và CMake 3.16+.
+Cần Rust 1.85 trở lên. Bản phát hành dùng toolchain MSVC (Visual Studio Build Tools 2022, thêm công cụ ARM64 nếu build ARM64); CRT được liên kết tĩnh (`.cargo/config.toml`) nên `Dokey.exe` không cần Visual C++ Redistributable.
 
 ```bat
-cmake -S apps/windows -B build/x64 -A x64
-cmake --build build/x64 --config Release
-ctest --test-dir build/x64 -C Release
+cargo test -p dokey-windows
+cargo build --release -p dokey-windows
 ```
 
-Thay `-A x64` bằng `-A Win32` hoặc `-A ARM64` cho kiến trúc khác. Bộ cài: `iscc /DAppVersion=0.1.0 /DBinDir=<thư mục có x86\, x64\, arm64\> apps\windows\installer\Dokey.iss`.
+Kết quả: `target\release\Dokey.exe`. Kiến trúc khác: thêm `--target i686-pc-windows-msvc` hoặc `--target aarch64-pc-windows-msvc` (sau khi `rustup target add`). Bộ cài: `iscc /DAppVersion=0.6.0 /DAppNumVersion=0.6.0 /DBinDir=<thư mục có x86\, x64\, arm64\> /DLicenseTxt=<LICENSE.txt> apps\windows\installer\Dokey.iss`.
 
-CI ([`windows-app.yml`](../../.github/workflows/windows-app.yml)) build cả ba kiến trúc, chạy unit test, `Dokey.exe --self-test` (cài và gỡ hook), thử gõ vào Notepad, đóng gói bộ cài rồi thử cài/gỡ im lặng.
+CI ([`windows-app.yml`](../../.github/workflows/windows-app.yml)) build cả ba kiến trúc, chạy test bản x64 và x86, `Dokey.exe --self-test` (cài và gỡ hook), bài gõ thật [`tests/e2e.ps1`](tests/e2e.ps1), đóng gói bộ cài rồi thử cài/gỡ im lặng.
 
 Biểu tượng ứng dụng được vẽ bằng [`tools/make_icon.py`](tools/make_icon.py); biểu tượng V/E ở khay và cả bảng điều khiển (GDI+, theo DPI của màn hình) được vẽ lúc chạy. `Dokey.exe --render-panel <tiền tố>` vẽ các trang của bảng ra file PNG; CI in ảnh vào log để kiểm tra.
 

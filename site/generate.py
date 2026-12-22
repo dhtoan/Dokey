@@ -16,8 +16,9 @@ VERSION = "0.4.0"
 QR_BANK = "https://img.vietqr.io/image/TCB-6868686139-compact.svg?addInfo=dokey&amp;accountName=App+Dokey"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-with open(os.path.join(HERE, "..", "CMakeLists.txt"), encoding="utf-8") as f:
-    m = re.search(r"project\(DokeyCore VERSION ([0-9.]+)", f.read())
+# The version of the workspace: [workspace.package] in the root Cargo.toml.
+with open(os.path.join(HERE, "..", "Cargo.toml"), encoding="utf-8") as f:
+    m = re.search(r'\[workspace\.package\][^\[]*?^version\s*=\s*"([^"]+)"', f.read(), re.S | re.M)
     if m:
         VERSION = m.group(1)
 
@@ -67,7 +68,7 @@ CONTENT = {
             ("Dokey có gõ được Telex và VNI không?",
              "Có. Dokey hỗ trợ Telex và VNI, Unicode dựng sẵn và Unicode tổ hợp, đặt dấu kiểu mới (hoà, khoẻ) hoặc kiểu cũ (hòa, khỏe)."),
             ("Dokey có dùng mã nguồn của Unikey hay OpenKey không?",
-             "Không. Dokey được viết mới hoàn toàn với lõi Dokey Core bằng C++17 và không chứa mã của bộ gõ nào khác."),
+             "Không. Dokey được viết mới hoàn toàn với lõi Dokey Core bằng Rust và không chứa mã của bộ gõ nào khác."),
             ("Làm sao chuyển nhanh giữa tiếng Việt và tiếng Anh?",
              "Trên Mac bấm rồi thả Control + Shift (⌃⇧), trên Windows bấm Ctrl + Shift. Dokey còn nhớ chế độ Anh/Việt riêng cho từng ứng dụng."),
         ],
@@ -124,7 +125,7 @@ CONTENT = {
             ("Does Dokey support Telex and VNI?",
              "Yes: Telex and VNI, precomposed and combining Unicode, modern (hoà, khoẻ) or traditional (hòa, khỏe) tone placement."),
             ("Does Dokey use Unikey or OpenKey code?",
-             "No. Dokey is written entirely from scratch around its own C++17 engine, Dokey Core, and contains no code from any other input method."),
+             "No. Dokey is written entirely from scratch around its own Rust engine, Dokey Core, and contains no code from any other input method."),
             ("How do I switch between Vietnamese and English?",
              "On Mac press and release Control + Shift (⌃⇧); on Windows press Ctrl + Shift. Dokey also remembers the mode for each app."),
         ],

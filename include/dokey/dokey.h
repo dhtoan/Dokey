@@ -1,4 +1,12 @@
 /* Dokey Core - C API for platform layers (Swift, Win32, Kotlin/JNI).
+ *
+ * The library is written in Rust (crates/dokey-capi); this header is its whole
+ * public surface. Link libdokey.a / dokey.lib (static) or libdokey.so /
+ * libdokey.dylib / dokey.dll (dynamic).
+ *
+ * An engine is not thread-safe: use it from one thread at a time. Every function
+ * accepts a NULL engine and then does nothing (and returns 0).
+ *
  * Copyright (c) 2026 Do Huy Toan. All rights reserved. */
 #ifndef DOKEY_H
 #define DOKEY_H
@@ -45,6 +53,7 @@ void dokey_backspace(dokey_engine* engine);
 /* Backspace for platforms that can apply edits. Returns 1 if the platform must
  * swallow the Backspace and apply `out` (which already includes the deletion,
  * e.g. the tone moved back: "hoàn" -> "hòa"); 0 to let the Backspace through.
+ * An edit never rewrites the letters that stay, it only moves the tone mark.
  * Backspace right after "word + space" reopens that word for more marks. */
 int dokey_backspace_edit(dokey_engine* engine, dokey_edit* out);
 /* Undo the marks of the current word (tiếng -> tieesng), e.g. on Esc.
@@ -55,6 +64,8 @@ int dokey_undo(dokey_engine* engine, dokey_edit* out);
 void dokey_set_macros(dokey_engine* engine, const char* utf8_lines);
 void dokey_reset(dokey_engine* engine);
 void dokey_destroy(dokey_engine* engine);
+/* The version of Dokey Core, e.g. "0.6.0". The string is static: do not free it. */
+const char* dokey_version(void);
 
 #ifdef __cplusplus
 }
